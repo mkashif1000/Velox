@@ -173,7 +173,7 @@ fun AddDownloadSheet(
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = VermilionPrimary,
-        unfocusedBorderColor = Color.Transparent,
+        unfocusedBorderColor = ObsidianBorder,
         focusedContainerColor = ObsidianCard,
         unfocusedContainerColor = ObsidianCard,
         focusedTextColor = TextPrimary,
@@ -295,6 +295,7 @@ fun AddDownloadSheet(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
                         .clickable { showMetadataSearch = true }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -367,6 +368,7 @@ fun AddDownloadSheet(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

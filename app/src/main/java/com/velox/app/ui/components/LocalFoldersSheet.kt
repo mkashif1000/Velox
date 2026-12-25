@@ -1,6 +1,7 @@
 package com.velox.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -131,6 +132,7 @@ fun LocalFoldersSheet(
                         .height(48.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(14.dp))
                         .clickable(onClick = onPlaySingleFileClick),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -221,6 +223,7 @@ fun LocalFoldersSheet(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
                 ) {
                     val folderList = watchedFolders.toList().sorted()
                     folderList.forEachIndexed { idx, uriStr ->

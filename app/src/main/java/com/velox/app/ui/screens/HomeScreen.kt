@@ -175,6 +175,7 @@ fun HomeScreen(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorderSubtle, CircleShape)
                         .clickable(onClick = onOpenLocalVideoClick),
                     contentAlignment = Alignment.Center
                 ) {
@@ -191,6 +192,7 @@ fun HomeScreen(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorderSubtle, CircleShape)
                         .clickable(onClick = onOpenSettingsClick),
                     contentAlignment = Alignment.Center
                 ) {
@@ -241,12 +243,25 @@ fun HomeScreen(
                         .padding(top = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = if (count > 0 && tab != LibraryFilter.ALL) "${tab.label} $count" else tab.label,
-                        color = if (selected) TextPrimary else TextMuted,
-                        fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = tab.label,
+                            color = if (selected) TextPrimary else TextMuted,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                        )
+                        if (count > 0 && tab != LibraryFilter.ALL) {
+                            Text(
+                                text = "$count",
+                                color = if (selected) VermilionPrimary else TextMuted.copy(alpha = 0.7f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     Box(
                         modifier = Modifier

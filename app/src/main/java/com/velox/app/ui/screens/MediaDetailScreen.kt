@@ -81,6 +81,7 @@ import com.velox.app.ui.components.PosterArt
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -259,17 +260,17 @@ fun MediaDetailScreen(
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.62f),
-                                    0.32f to Color.Transparent,
-                                    0.62f to ObsidianVoid.copy(alpha = 0.72f),
-                                    0.86f to ObsidianVoid.copy(alpha = 0.96f),
+                                    0.0f to Color.Black.copy(alpha = 0.58f),
+                                    0.28f to Color.Transparent,
+                                    0.50f to ObsidianVoid.copy(alpha = 0.55f),
+                                    0.76f to ObsidianVoid.copy(alpha = 0.92f),
                                     1.0f to ObsidianVoid
                                 )
                             )
                         )
                 )
 
-                // Floating Top Bar: Back on left, Pause/Download + More Menu on right (clean, zero overlap!)
+                // Ultra-Clean Floating Top Bar: Back on left, More Menu (⋮) on right (zero clutter!)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -296,111 +297,83 @@ fun MediaDetailScreen(
                     }
 
                     val isMarkedWatched = item.durationMs > 0L && item.lastPositionMs >= item.durationMs * 0.92f
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (!isCompleted) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.52f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-                                    .clickable { onTogglePauseResume(item) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = when {
-                                        isDownloading -> Icons.Rounded.Pause
-                                        status == DownloadStatus.FAILED -> Icons.Rounded.Refresh
-                                        else -> Icons.Rounded.Download
-                                    },
-                                    contentDescription = "Pause/Resume",
-                                    tint = if (isSaved) ElectricTeal else Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+                    Box {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color.Black.copy(alpha = 0.52f))
+                                .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+                                .clickable { showMoreMenu = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.MoreVert,
+                                contentDescription = "More options",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
 
-                        Box {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.52f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-                                    .clickable { showMoreMenu = true },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Rounded.MoreVert,
-                                    contentDescription = "More options",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                        DropdownMenu(
+                            expanded = showMoreMenu,
+                            onDismissRequest = { showMoreMenu = false },
+                            containerColor = ObsidianSurface
+                        ) {
+                            if (item.url.isNotBlank()) {
+                                DropdownMenuItem(
+                                    text = { Text("Update Video Link", color = TextPrimary, fontSize = 14.sp) },
+                                    leadingIcon = {
+                                        Icon(Icons.Rounded.Link, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                                    },
+                                    onClick = {
+                                        showMoreMenu = false
+                                        editingLinkTarget = item
+                                    }
                                 )
                             }
-
-                            DropdownMenu(
-                                expanded = showMoreMenu,
-                                onDismissRequest = { showMoreMenu = false },
-                                containerColor = ObsidianSurface
-                            ) {
-                                if (item.url.isNotBlank()) {
-                                    DropdownMenuItem(
-                                        text = { Text("Update Video Link", color = TextPrimary, fontSize = 14.sp) },
-                                        leadingIcon = {
-                                            Icon(Icons.Rounded.Link, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
-                                        },
-                                        onClick = {
-                                            showMoreMenu = false
-                                            editingLinkTarget = item
-                                        }
-                                    )
+                            DropdownMenuItem(
+                                text = { Text("Change Match", color = TextPrimary, fontSize = 14.sp) },
+                                leadingIcon = {
+                                    Icon(Icons.Rounded.Edit, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(19.dp))
+                                },
+                                onClick = {
+                                    showMoreMenu = false
+                                    showRematchSheet = true
                                 }
-                                DropdownMenuItem(
-                                    text = { Text("Change Match", color = TextPrimary, fontSize = 14.sp) },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.Edit, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(19.dp))
-                                    },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        showRematchSheet = true
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            if (isMarkedWatched) "Mark as Unwatched" else "Mark as Watched",
-                                            color = TextPrimary,
-                                            fontSize = 14.sp
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            if (isMarkedWatched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
-                                            contentDescription = null,
-                                            tint = if (isMarkedWatched) ElectricTeal else TextSecondary,
-                                            modifier = Modifier.size(19.dp)
-                                        )
-                                    },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        onToggleWatched(!isMarkedWatched)
-                                    }
-                                )
-                                HorizontalDivider(color = ObsidianBorderSubtle)
-                                DropdownMenuItem(
-                                    text = { Text("Remove from Library", color = ErrorCrimson, fontSize = 14.sp) },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = ErrorCrimson, modifier = Modifier.size(19.dp))
-                                    },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        onDeleteClick(item)
-                                    }
-                                )
-                            }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        if (isMarkedWatched) "Mark as Unwatched" else "Mark as Watched",
+                                        color = TextPrimary,
+                                        fontSize = 14.sp
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        if (isMarkedWatched) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
+                                        contentDescription = null,
+                                        tint = if (isMarkedWatched) ElectricTeal else TextSecondary,
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                },
+                                onClick = {
+                                    showMoreMenu = false
+                                    onToggleWatched(!isMarkedWatched)
+                                }
+                            )
+                            HorizontalDivider(color = ObsidianBorderSubtle)
+                            DropdownMenuItem(
+                                text = { Text("Remove from Library", color = ErrorCrimson, fontSize = 14.sp) },
+                                leadingIcon = {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = ErrorCrimson, modifier = Modifier.size(19.dp))
+                                },
+                                onClick = {
+                                    showMoreMenu = false
+                                    onDeleteClick(item)
+                                }
+                            )
                         }
                     }
                 }
@@ -432,6 +405,7 @@ fun MediaDetailScreen(
                         color = TextPrimary,
                         fontSize = 30.sp,
                         fontWeight = FontWeight.Black,
+                        letterSpacing = (-0.5).sp,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -478,7 +452,12 @@ fun MediaDetailScreen(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(if (isPremium) Color(0xFF2B2214) else Color.White.copy(alpha = 0.09f))
+                                        .background(if (isPremium) Color(0xFF2B2214) else Color.White.copy(alpha = 0.08f))
+                                        .border(
+                                            1.dp,
+                                            if (isPremium) CinemaAmber.copy(alpha = 0.28f) else ObsidianBorderSubtle,
+                                            RoundedCornerShape(6.dp)
+                                        )
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Text(
@@ -513,114 +492,142 @@ fun MediaDetailScreen(
                 val epSuffix = epTagForCta?.let { " $it" } ?: ""
                 val playLabel = when {
                     item.lastPositionMs > 3000L -> "Resume$epSuffix  ·  ${FormatUtils.formatDuration(item.lastPositionMs)}"
-                    isSaved -> "Download & Watch$epSuffix"
-                    isDownloading -> "Watch$epSuffix Now"
+                    isDownloading || isSaved -> "Watch$epSuffix"
                     else -> "Play$epSuffix"
                 }
+                val pct = (item.progressFraction * 100).roundToInt()
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                // Primary Full-Width Play CTA (Apple TV+ / Netflix style — never wraps or cramps!)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(VermilionPrimary)
+                        .clickable { onWatchClick(item) },
+                    contentAlignment = Alignment.Center
                 ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = playLabel,
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                // Secondary Full-Width Download / Pause / Resume CTA (when not yet completed)
+                if (!isCompleted) {
+                    Spacer(Modifier.height(10.dp))
+                    val secondaryIcon = when {
+                        isDownloading -> Icons.Rounded.Pause
+                        status == DownloadStatus.FAILED -> Icons.Rounded.Refresh
+                        else -> Icons.Rounded.Download
+                    }
+                    val secondaryTint = when {
+                        status == DownloadStatus.FAILED -> ErrorCrimson
+                        else -> ElectricTeal
+                    }
+                    val secondaryLabel = when (status) {
+                        DownloadStatus.SAVED -> "Download$epSuffix"
+                        DownloadStatus.DOWNLOADING -> "Pause Download  ·  $pct%"
+                        DownloadStatus.QUEUED -> "Connecting..."
+                        DownloadStatus.PAUSED -> "Resume Download  ·  $pct%"
+                        DownloadStatus.FAILED -> "Retry Download"
+                        DownloadStatus.COMPLETED -> "Offline Ready"
+                    }
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(52.dp)
+                            .fillMaxWidth()
+                            .height(46.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(VermilionPrimary)
-                            .clickable { onWatchClick(item) },
+                            .background(ObsidianCard)
+                            .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
+                            .clickable { onTogglePauseResume(item) },
                         contentAlignment = Alignment.Center
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(playLabel, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    if (isSaved) {
-                        Box(
-                            modifier = Modifier
-                                .height(52.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(ObsidianCard)
-                                .clickable { onTogglePauseResume(item) }
-                                .padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Download, contentDescription = "Download", tint = ElectricTeal, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Download", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            }
+                            Icon(secondaryIcon, contentDescription = null, tint = secondaryTint, modifier = Modifier.size(19.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = secondaryLabel,
+                                color = TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
-
-                // Clean Inline Transfer / Watch Progress Bar (no boxy card!)
-                val pct = (item.progressFraction * 100).roundToInt()
                 val watchedFrac = if (item.durationMs > 0L) {
                     (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0f, 1f)
                 } else 0f
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.09f))
-                ) {
-                    if (item.progressFraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(item.progressFraction)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(if (status == DownloadStatus.FAILED) ErrorCrimson else ElectricTeal)
-                        )
-                    }
-                    if (watchedFrac > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(watchedFrac)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(VermilionPrimary)
-                        )
-                    }
-                }
+                // Show sleek progress bar & telemetry only when downloading, paused, failed, completed, or watched
+                if (!isSaved || watchedFrac > 0f) {
+                    Spacer(Modifier.height(14.dp))
 
-                Spacer(Modifier.height(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.09f))
+                    ) {
+                        if (item.progressFraction > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(item.progressFraction)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (status == DownloadStatus.FAILED) ErrorCrimson else ElectricTeal)
+                            )
+                        }
+                        if (watchedFrac > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(watchedFrac)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(VermilionPrimary)
+                            )
+                        }
+                    }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = when (status) {
-                            DownloadStatus.SAVED -> "Link saved · Ready to download"
-                            DownloadStatus.DOWNLOADING -> "Downloading $pct%  ·  ${FormatUtils.formatSpeed(item.speedBytesPerSec)}"
-                            DownloadStatus.COMPLETED -> "Offline Ready"
-                            DownloadStatus.PAUSED -> "Paused at $pct%  ·  Tap top-right to resume"
-                            DownloadStatus.QUEUED -> "Connecting..."
-                            DownloadStatus.FAILED -> "Download failed · Tap link icon to update URL"
-                        },
-                        color = if (isDownloading || isSaved) ElectricTeal else if (status == DownloadStatus.FAILED) ErrorCrimson else TextMuted,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Text(
-                        text = if (isSaved && item.totalBytes <= 0L) {
-                            "Not downloaded"
-                        } else {
-                            "${FormatUtils.formatBytes(item.downloadedBytes)} / ${FormatUtils.formatBytes(item.totalBytes)}"
-                        },
-                        color = TextMuted,
-                        fontSize = 11.sp
-                    )
+                    Spacer(Modifier.height(6.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = when (status) {
+                                DownloadStatus.SAVED -> "Link saved · Ready to download"
+                                DownloadStatus.DOWNLOADING -> "Downloading $pct%  ·  ${FormatUtils.formatSpeed(item.speedBytesPerSec)}"
+                                DownloadStatus.COMPLETED -> "Offline Ready"
+                                DownloadStatus.PAUSED -> "Paused at $pct%"
+                                DownloadStatus.QUEUED -> "Connecting..."
+                                DownloadStatus.FAILED -> "Download failed · Tap ⋮ to update link"
+                            },
+                            color = if (isDownloading || isSaved) ElectricTeal else if (status == DownloadStatus.FAILED) ErrorCrimson else TextMuted,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        if (item.totalBytes > 0L) {
+                            Text(
+                                text = "${FormatUtils.formatBytes(item.downloadedBytes)} / ${FormatUtils.formatBytes(item.totalBytes)}",
+                                color = TextMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
                 }
             }
         }

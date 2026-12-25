@@ -135,8 +135,9 @@ fun SettingsSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
             ) {
                 DecoderMode.entries.forEachIndexed { idx, mode ->
                     val selected = settings.decoderMode == mode
@@ -185,8 +186,9 @@ fun SettingsSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
                     .padding(16.dp)
             ) {
                 Text("Parallel Sequential Connections", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -254,8 +256,9 @@ fun SettingsSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
                     .padding(16.dp)
             ) {
                 Text("Optional Free TMDB API Key", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
@@ -292,8 +295,9 @@ fun SettingsSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
                     .clickable(enabled = !isCheckingForUpdate, onClick = onCheckForUpdate)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,

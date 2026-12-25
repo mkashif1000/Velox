@@ -40,6 +40,7 @@ import com.velox.app.data.DownloadStatus
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
 import com.velox.app.ui.theme.TextMuted
@@ -90,8 +91,9 @@ fun DownloadCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(ObsidianCard)
+            .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
             .clickable(onClick = onOpenDetail)
             .padding(12.dp)
     ) {
@@ -239,33 +241,34 @@ fun DownloadCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(Modifier.height(8.dp))
-
-                // Slim Dual-Layer Progress Bar (Ice = Downloaded, Vermilion = Watched)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.09f))
-                ) {
-                    if (item.progressFraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(item.progressFraction)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(if (isFailed) ErrorCrimson else ElectricTeal)
-                        )
-                    }
-                    if (watchedFraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(watchedFraction)
-                                .fillMaxHeight()
-                                .clip(RoundedCornerShape(50))
-                                .background(VermilionPrimary)
-                        )
+                // Slim Dual-Layer Progress Bar (hidden when SAVED with 0% progress for a cleaner card!)
+                if (status != DownloadStatus.SAVED || watchedFraction > 0f) {
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.09f))
+                    ) {
+                        if (item.progressFraction > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(item.progressFraction)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (isFailed) ErrorCrimson else ElectricTeal)
+                            )
+                        }
+                        if (watchedFraction > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(watchedFraction)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(VermilionPrimary)
+                            )
+                        }
                     }
                 }
 
