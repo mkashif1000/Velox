@@ -65,6 +65,7 @@ import com.velox.app.player.PlayerActivity
 import com.velox.app.ui.components.AddDownloadSheet
 import com.velox.app.ui.components.AddLinkAction
 import com.velox.app.ui.components.EpisodeLinkPreset
+import com.velox.app.ui.components.LocalFoldersSheet
 import com.velox.app.ui.screens.HomeScreen
 import com.velox.app.ui.screens.MediaDetailScreen
 import com.velox.app.ui.screens.SettingsSheet
@@ -117,6 +118,9 @@ class MainActivity : ComponentActivity() {
                 var showAddDownloadSheet by remember { mutableStateOf(false) }
                 var pendingEpisodePreset by remember { mutableStateOf<EpisodeLinkPreset?>(null) }
                 var showSettingsSheet by remember { mutableStateOf(false) }
+                var showLocalFoldersSheet by remember { mutableStateOf(false) }
+                var isScanningFolders by remember { mutableStateOf(false) }
+                var folderScanStatus by remember { mutableStateOf("") }
                 var pendingDeleteDownload by remember { mutableStateOf<DownloadEntity?>(null) }
                 var alsoDeleteStorageFile by remember { mutableStateOf(false) }
 
@@ -130,10 +134,39 @@ class MainActivity : ComponentActivity() {
                 var downloadedUpdateApk by remember { mutableStateOf<File?>(null) }
                 var updateError by remember { mutableStateOf<String?>(null) }
 
+                fun triggerFolderScan(folders: Set<String>, showToast: Boolean) {
+                    if (folders.isEmpty() || isScanningFolders) return
+                    isScanningFolders = true
+                    folderScanStatus = "Scanning folders..."
+                    scope.launch {
+                        val res = app.folderScanner.scanFolders(
+                            folderUris = folders,
+                            tmdbApiKey = settings.tmdbApiKey,
+                            onProgress = { msg -> folderScanStatus = msg }
+                        )
+                        isScanningFolders = false
+                        folderScanStatus = if (res.newlyAdded > 0) {
+                            "Added ${res.newlyAdded} new video${if (res.newlyAdded == 1) "" else "s"} (${res.scannedVideos} scanned)"
+                        } else {
+                            "Up to date (${res.scannedVideos} video${if (res.scannedVideos == 1) "" else "s"} scanned)"
+                        }
+                        if (showToast) {
+                            Toast.makeText(this@MainActivity, folderScanStatus, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+
                 LaunchedEffect(Unit) {
                     val found = app.appUpdater.checkForUpdate(BuildConfig.VERSION_NAME)
                     if (found != null) {
                         availableUpdate = found
+                    }
+                }
+
+                // Automatically scan user's watched local folders in the background on startup
+                LaunchedEffect(settings.watchedFolders) {
+                    if (settings.watchedFolders.isNotEmpty() && !isScanningFolders) {
+                        triggerFolderScan(settings.watchedFolders, showToast = false)
                     }
                 }
 
@@ -155,6 +188,24 @@ class MainActivity : ComponentActivity() {
                         }
                         val title = uri.lastPathSegment?.substringAfterLast('/') ?: "Local Video"
                         startActivity(PlayerActivity.createLocalIntent(this, uri, title))
+                    }
+                }
+
+                val folderTreePicker = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocumentTree()
+                ) { treeUri: Uri? ->
+                    if (treeUri != null) {
+                        runCatching {
+                            contentResolver.takePersistableUriPermission(
+                                treeUri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                        val uriStr = treeUri.toString()
+                        scope.launch {
+                            app.preferences.addWatchedFolder(uriStr)
+                            triggerFolderScan(settings.watchedFolders + uriStr, showToast = true)
+                        }
                     }
                 }
 
@@ -275,7 +326,7 @@ class MainActivity : ComponentActivity() {
                             downloads = downloads,
                             summary = summary,
                             onAddLinkClick = { showAddDownloadSheet = true },
-                            onOpenLocalVideoClick = { localVideoPicker.launch(arrayOf("video/*")) },
+                            onOpenLocalVideoClick = { showLocalFoldersSheet = true },
                             onOpenSettingsClick = { showSettingsSheet = true },
                             onPauseAllClick = { app.downloadEngine.pauseAll() },
                             onOpenDetail = { item -> openDetailDownloadId = item.id },
@@ -400,6 +451,28 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                    )
+                }
+
+                if (showLocalFoldersSheet) {
+                    LocalFoldersSheet(
+                        watchedFolders = settings.watchedFolders,
+                        formatFolderName = { app.folderScanner.formatFolderName(it) },
+                        isScanning = isScanningFolders,
+                        scanStatus = folderScanStatus,
+                        onAddFolderClick = { folderTreePicker.launch(null) },
+                        onPlaySingleFileClick = {
+                            showLocalFoldersSheet = false
+                            localVideoPicker.launch(arrayOf("video/*"))
+                        },
+                        onRescanAllClick = { triggerFolderScan(settings.watchedFolders, showToast = true) },
+                        onRemoveFolderClick = { uriStr ->
+                            scope.launch {
+                                app.preferences.removeWatchedFolder(uriStr)
+                            }
+                            Toast.makeText(this@MainActivity, "Folder removed", Toast.LENGTH_SHORT).show()
+                        },
+                        onDismiss = { showLocalFoldersSheet = false }
                     )
                 }
 

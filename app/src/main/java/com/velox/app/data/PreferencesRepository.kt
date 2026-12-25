@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -135,7 +136,9 @@ data class VeloxSettings(
     val preferredSubtitleEnabled: Boolean = true,
     val preferredSubtitleKeyword: String = "",
     // Optional free TMDB API key (built-in iTunes + TVMaze work without any key!)
-    val tmdbApiKey: String = ""
+    val tmdbApiKey: String = "",
+    // Local library folders scanned via Android SAF (OpenDocumentTree)
+    val watchedFolders: Set<String> = emptySet()
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -160,6 +163,7 @@ class PreferencesRepository(private val context: Context) {
         val PREFERRED_SUB_ENABLED = booleanPreferencesKey("preferred_sub_enabled")
         val PREFERRED_SUB_KEYWORD = stringPreferencesKey("preferred_sub_keyword")
         val TMDB_API_KEY = stringPreferencesKey("tmdb_api_key")
+        val WATCHED_FOLDERS = stringSetPreferencesKey("watched_folders")
     }
 
     val settingsFlow: Flow<VeloxSettings> = context.veloxDataStore.data.map { prefs ->
@@ -192,7 +196,8 @@ class PreferencesRepository(private val context: Context) {
             preferredAudioKeyword = prefs[Keys.PREFERRED_AUDIO_KEYWORD] ?: "",
             preferredSubtitleEnabled = prefs[Keys.PREFERRED_SUB_ENABLED] ?: true,
             preferredSubtitleKeyword = prefs[Keys.PREFERRED_SUB_KEYWORD] ?: "",
-            tmdbApiKey = prefs[Keys.TMDB_API_KEY] ?: ""
+            tmdbApiKey = prefs[Keys.TMDB_API_KEY] ?: "",
+            watchedFolders = prefs[Keys.WATCHED_FOLDERS] ?: emptySet()
         )
     }
 
@@ -283,5 +288,19 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setTmdbApiKey(key: String) {
         context.veloxDataStore.edit { it[Keys.TMDB_API_KEY] = key.trim() }
+    }
+
+    suspend fun addWatchedFolder(treeUri: String) {
+        context.veloxDataStore.edit { prefs ->
+            val current = prefs[Keys.WATCHED_FOLDERS] ?: emptySet()
+            prefs[Keys.WATCHED_FOLDERS] = current + treeUri
+        }
+    }
+
+    suspend fun removeWatchedFolder(treeUri: String) {
+        context.veloxDataStore.edit { prefs ->
+            val current = prefs[Keys.WATCHED_FOLDERS] ?: emptySet()
+            prefs[Keys.WATCHED_FOLDERS] = current - treeUri
+        }
     }
 }

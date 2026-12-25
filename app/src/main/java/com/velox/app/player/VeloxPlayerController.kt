@@ -2,6 +2,7 @@ package com.velox.app.player
 
 import android.content.Context
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import com.velox.app.data.DecoderMode
 import com.velox.app.data.VeloxSettings
@@ -59,6 +60,7 @@ class VeloxPlayerController(private val context: Context) {
     private var libVlc: LibVLC? = null
     private var mediaPlayer: MediaPlayer? = null
     private var attachedLayout: VLCVideoLayout? = null
+    private var activeContentPfd: ParcelFileDescriptor? = null
 
     private var currentSourceUri: Uri? = null
     private var currentSettings: VeloxSettings = VeloxSettings()
@@ -259,7 +261,20 @@ class VeloxPlayerController(private val context: Context) {
         val vlc = libVlc ?: return
         val mp = mediaPlayer ?: return
 
-        val media = Media(vlc, uri)
+        runCatching { activeContentPfd?.close() }
+        activeContentPfd = null
+
+        val media = if (uri.scheme == "content") {
+            val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull()
+            if (pfd != null) {
+                activeContentPfd = pfd
+                Media(vlc, pfd.fileDescriptor)
+            } else {
+                Media(vlc, uri)
+            }
+        } else {
+            Media(vlc, uri)
+        }
         when (decoderMode) {
             DecoderMode.AUTO -> media.setHWDecoderEnabled(true, false)
             DecoderMode.HARDWARE_FULL -> media.setHWDecoderEnabled(true, true)
@@ -477,6 +492,10 @@ class VeloxPlayerController(private val context: Context) {
         runCatching {
             libVlc?.release()
         }
+        runCatching {
+            activeContentPfd?.close()
+        }
+        activeContentPfd = null
         mediaPlayer = null
         libVlc = null
     }

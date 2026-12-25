@@ -2,8 +2,10 @@ package com.velox.app.download
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.util.Log
 import com.velox.app.data.DownloadDao
 import com.velox.app.data.DownloadEntity
@@ -244,8 +246,14 @@ class DownloadManagerEngine(
             }
             val entity = downloadDao.getById(downloadId)
             if (deleteFile && entity != null) {
-                runCatching { File(entity.filePath).delete() }
-                runCatching { File("${entity.filePath}.vmap").delete() }
+                if (entity.filePath.startsWith("content://")) {
+                    runCatching {
+                        DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(entity.filePath))
+                    }
+                } else {
+                    runCatching { File(entity.filePath).delete() }
+                    runCatching { File("${entity.filePath}.vmap").delete() }
+                }
             }
             downloadDao.deleteById(downloadId)
             refreshSummary()

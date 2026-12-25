@@ -417,10 +417,10 @@ private fun PlayerScreen(
 
                 val latest = app.database.downloadDao().getById(downloadId) ?: currentEntity
                 val file = app.downloadEngine.getLiveFile(downloadId) ?: File(latest.filePath)
-                val playUri = if (latest.downloadStatus == DownloadStatus.COMPLETED && file.exists()) {
-                    Uri.fromFile(file)
-                } else {
-                    Uri.parse(app.streamProxy.getStreamUrl(downloadId))
+                val playUri = when {
+                    latest.filePath.startsWith("content://") -> Uri.parse(latest.filePath)
+                    latest.downloadStatus == DownloadStatus.COMPLETED && file.exists() -> Uri.fromFile(file)
+                    else -> Uri.parse(app.streamProxy.getStreamUrl(downloadId))
                 }
                 hasStartedPlayback = true
                 layout.post {

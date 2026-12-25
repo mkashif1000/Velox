@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.velox.app.data.LocalFolderScanner
 import com.velox.app.data.MetadataCacheStore
 import com.velox.app.data.MetadataSearchService
 import com.velox.app.data.PreferencesRepository
@@ -48,6 +49,9 @@ class VeloxApp : Application() {
     lateinit var metadataCache: MetadataCacheStore
         private set
 
+    lateinit var folderScanner: LocalFolderScanner
+        private set
+
     lateinit var appUpdater: AppUpdater
         private set
 
@@ -80,6 +84,7 @@ class VeloxApp : Application() {
         streamProxy.start()
         metadataService = MetadataSearchService(okHttpClient)
         metadataCache = MetadataCacheStore(this)
+        folderScanner = LocalFolderScanner(this, database.downloadDao(), metadataService)
         appUpdater = AppUpdater(this, okHttpClient)
     }
 
