@@ -13,8 +13,8 @@ android {
         applicationId = "com.velox.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "3.0.1"
+        versionCode = 7
+        versionName = "3.0.2"
 
         vectorDrawables {
             useSupportLibrary = true

@@ -805,14 +805,14 @@ private fun ContinueWatchingCard(
     val sub = if (item.durationMs > 0L) "${FormatUtils.formatDuration(remaining)} left"
     else "Resume ${FormatUtils.formatDuration(item.lastPositionMs)}"
 
-    // Sleek Wide Horizontal Continue Watching Cinema Card (zero empty void, crisp progress bar, press-and-hold menu!)
+    // Apple TV+ / Infuse "Up Next" 16:9 Full-Bleed Cinema Card (unmistakably distinct from Download rows!)
     Box {
-        Row(
+        Box(
             modifier = Modifier
-                .width(272.dp)
+                .width(256.dp)
+                .height(144.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(ObsidianCard)
-                .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(16.dp))
                 .combinedClickable(
                     onClick = onWatchClick,
                     onLongClick = {
@@ -820,121 +820,130 @@ private fun ContinueWatchingCard(
                         showContextMenu = true
                     }
                 )
-                .padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Crisp 2:3 Poster Thumbnail with subtle Play indicator
+            PosterArt(
+                posterUri = item.posterUri,
+                title = title,
+                modifier = Modifier.fillMaxSize()
+            )
+            // Rich bottom-weighted cinema vignette so title & play controls stay razor sharp
             Box(
                 modifier = Modifier
-                    .width(56.dp)
-                    .height(84.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.0f to Color.Black.copy(alpha = 0.35f),
+                                0.35f to Color.Transparent,
+                                0.62f to ObsidianVoid.copy(alpha = 0.72f),
+                                1.0f to ObsidianVoid.copy(alpha = 0.96f)
+                            )
+                        )
+                    )
+            )
+
+            // Top Row: Episode/Movie Pill + Aligned Close (×) Circle
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                PosterArt(
-                    posterUri = item.posterUri,
-                    title = title,
-                    modifier = Modifier.fillMaxSize()
-                )
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.25f))
-                )
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
+                        .height(22.dp)
+                        .clip(RoundedCornerShape(6.dp))
                         .background(Color.Black.copy(alpha = 0.68f))
-                        .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape),
+                        .padding(horizontal = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Resume", tint = LuminousIvory, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = seasonEpTag ?: "MOVIE",
+                        color = ChampagneGold,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.62f))
+                        .clickable(onClick = onDismissClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.Close,
+                        contentDescription = "Remove from Continue Watching",
+                        tint = LuminousIvory.copy(alpha = 0.85f),
+                        modifier = Modifier.size(13.dp)
+                    )
                 }
             }
 
-            Spacer(Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    if (seasonEpTag != null) {
-                        Text(
-                            text = seasonEpTag,
-                            color = ChampagneGold,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.6.sp
-                        )
-                    } else {
-                        Text(
-                            text = "MOVIE",
-                            color = ChampagneGold,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.6.sp
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(22.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.06f))
-                            .clickable(onClick = onDismissClick),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = "Remove from Continue Watching",
-                            tint = TextMuted,
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(3.dp))
-
-                Text(
-                    text = title,
-                    color = TextPrimary,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(Modifier.height(2.dp))
-
-                Text(
-                    text = sub,
-                    color = TextMuted,
-                    fontSize = 11.sp,
-                    maxLines = 1
-                )
-
-                Spacer(Modifier.height(10.dp))
-
-                // Crisp Amber-Gold Watch Progress Track
+            // Bottom Overlay: Crisp Warm Ivory Play Circle + Title + Time Remaining
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(3.5.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.10f))
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(LuminousIvory),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(watchedFrac)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(50))
-                            .background(ChampagneGold)
+                    Icon(
+                        Icons.Rounded.PlayArrow,
+                        contentDescription = "Resume",
+                        tint = InkOnPrimary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
+
+                Spacer(Modifier.width(10.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        color = LuminousIvory,
+                        fontSize = 14.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.2).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = sub,
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            // Full-Bleed Amber-Gold Watch Progress Bar along Bottom Edge
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .height(3.5.dp)
+                    .background(Color.White.copy(alpha = 0.18f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(watchedFrac)
+                        .fillMaxHeight()
+                        .background(ChampagneGold)
+                )
             }
         }
 
