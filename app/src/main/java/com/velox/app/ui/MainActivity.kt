@@ -66,6 +66,7 @@ import com.velox.app.ui.components.AddDownloadSheet
 import com.velox.app.ui.components.AddLinkAction
 import com.velox.app.ui.components.EpisodeLinkPreset
 import com.velox.app.ui.components.LocalFoldersSheet
+import com.velox.app.ui.components.UpdateAvailableDialog
 import com.velox.app.ui.screens.HomeScreen
 import com.velox.app.ui.screens.MediaDetailScreen
 import com.velox.app.ui.screens.SettingsSheet
@@ -534,109 +535,44 @@ class MainActivity : ComponentActivity() {
                 }
 
                 availableUpdate?.let { update ->
-                    AlertDialog(
-                        onDismissRequest = {
-                            if (!isDownloadingUpdate) availableUpdate = null
-                        },
-                        containerColor = ObsidianSurface,
-                        titleContentColor = TextPrimary,
-                        textContentColor = TextSecondary,
-                        title = {
-                            Column {
-                                Text(
-                                    text = "Update Available",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 19.sp,
-                                    color = TextPrimary
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = "v${BuildConfig.VERSION_NAME}  →  ${update.tagName}",
-                                    color = ElectricTeal,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                    UpdateAvailableDialog(
+                        currentVersion = BuildConfig.VERSION_NAME,
+                        update = update,
+                        isDownloading = isDownloadingUpdate,
+                        isReadyToInstall = downloadedUpdateApk != null,
+                        progress = updateProgress,
+                        downloadedBytes = updateDownloadedBytes,
+                        totalBytes = updateTotalBytes,
+                        errorMessage = updateError,
+                        onPrimaryAction = {
+                            val readyApk = downloadedUpdateApk
+                            if (readyApk != null && readyApk.exists()) {
+                                val launched = app.appUpdater.installApk(readyApk)
+                                if (!launched) {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Allow 'Install unknown apps' for Velox, then tap Install Update",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                                return@UpdateAvailableDialog
                             }
-                        },
-                        text = {
-                            Column {
-                                if (update.releaseNotes.isNotBlank()) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(max = 180.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(ObsidianCard)
-                                            .verticalScroll(rememberScrollState())
-                                            .padding(12.dp)
-                                    ) {
-                                        Text(
-                                            text = update.releaseNotes,
-                                            color = TextSecondary,
-                                            fontSize = 12.sp,
-                                            lineHeight = 18.sp
-                                        )
+                            isDownloadingUpdate = true
+                            updateError = null
+                            updateProgress = 0f
+                            updateDownloadedBytes = 0L
+                            updateTotalBytes = update.apkSizeBytes
+                            scope.launch {
+                                try {
+                                    val apkFile = app.appUpdater.downloadUpdateApk(update) { frac, dl, total ->
+                                        updateProgress = frac
+                                        updateDownloadedBytes = dl
+                                        updateTotalBytes = total
                                     }
-                                    Spacer(Modifier.height(12.dp))
-                                }
-
-                                if (isDownloadingUpdate) {
-                                    val pct = (updateProgress * 100f).roundToInt()
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(6.dp)
-                                            .clip(RoundedCornerShape(50))
-                                            .background(Color.White.copy(alpha = 0.1f))
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth(updateProgress.coerceIn(0.02f, 1f))
-                                                .fillMaxHeight()
-                                                .clip(RoundedCornerShape(50))
-                                                .background(ElectricTeal)
-                                        )
-                                    }
-                                    Spacer(Modifier.height(6.dp))
-                                    val sizeLabel = if (updateTotalBytes > 0L) {
-                                        "${FormatUtils.formatBytes(updateDownloadedBytes)} / ${FormatUtils.formatBytes(updateTotalBytes)}"
-                                    } else {
-                                        FormatUtils.formatBytes(updateDownloadedBytes)
-                                    }
-                                    Text(
-                                        text = "Downloading update $pct%  ·  $sizeLabel",
-                                        color = ElectricTeal,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                } else if (downloadedUpdateApk != null) {
-                                    Text(
-                                        text = "Update downloaded and ready to install.",
-                                        color = ElectricTeal,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                } else if (update.apkSizeBytes > 0L) {
-                                    Text(
-                                        text = "Download size: ${FormatUtils.formatBytes(update.apkSizeBytes)}",
-                                        color = TextMuted,
-                                        fontSize = 11.sp
-                                    )
-                                }
-
-                                updateError?.let { err ->
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(text = err, color = ErrorCrimson, fontSize = 11.sp)
-                                }
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(
-                                enabled = !isDownloadingUpdate,
-                                onClick = {
-                                    val readyApk = downloadedUpdateApk
-                                    if (readyApk != null && readyApk.exists()) {
-                                        val launched = app.appUpdater.installApk(readyApk)
+                                    downloadedUpdateApk = apkFile
+                                    isDownloadingUpdate = false
+                                    withContext(Dispatchers.Main) {
+                                        val launched = app.appUpdater.installApk(apkFile)
                                         if (!launched) {
                                             Toast.makeText(
                                                 this@MainActivity,
@@ -644,57 +580,14 @@ class MainActivity : ComponentActivity() {
                                                 Toast.LENGTH_LONG
                                             ).show()
                                         }
-                                        return@TextButton
                                     }
-                                    isDownloadingUpdate = true
-                                    updateError = null
-                                    updateProgress = 0f
-                                    updateDownloadedBytes = 0L
-                                    updateTotalBytes = update.apkSizeBytes
-                                    scope.launch {
-                                        try {
-                                            val apkFile = app.appUpdater.downloadUpdateApk(update) { frac, dl, total ->
-                                                updateProgress = frac
-                                                updateDownloadedBytes = dl
-                                                updateTotalBytes = total
-                                            }
-                                            downloadedUpdateApk = apkFile
-                                            isDownloadingUpdate = false
-                                            withContext(Dispatchers.Main) {
-                                                val launched = app.appUpdater.installApk(apkFile)
-                                                if (!launched) {
-                                                    Toast.makeText(
-                                                        this@MainActivity,
-                                                        "Allow 'Install unknown apps' for Velox, then tap Install Update",
-                                                        Toast.LENGTH_LONG
-                                                    ).show()
-                                                }
-                                            }
-                                        } catch (e: Exception) {
-                                            isDownloadingUpdate = false
-                                            updateError = e.message ?: "Failed to download update"
-                                        }
-                                    }
+                                } catch (e: Exception) {
+                                    isDownloadingUpdate = false
+                                    updateError = e.message ?: "Failed to download update"
                                 }
-                            ) {
-                                Text(
-                                    text = when {
-                                        isDownloadingUpdate -> "Downloading..."
-                                        downloadedUpdateApk != null -> "Install Update"
-                                        else -> "Update Now"
-                                    },
-                                    color = if (isDownloadingUpdate) TextMuted else VermilionPrimary,
-                                    fontWeight = FontWeight.Bold
-                                )
                             }
                         },
-                        dismissButton = {
-                            if (!isDownloadingUpdate) {
-                                TextButton(onClick = { availableUpdate = null }) {
-                                    Text("Later", color = TextSecondary)
-                                }
-                            }
-                        }
+                        onDismiss = { availableUpdate = null }
                     )
                 }
 

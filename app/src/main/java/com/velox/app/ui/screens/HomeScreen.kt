@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,12 +30,14 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -63,8 +66,11 @@ import com.velox.app.data.DownloadStatus
 import com.velox.app.download.ActiveTransferSummary
 import com.velox.app.ui.components.DownloadCard
 import com.velox.app.ui.components.PosterArt
+import com.velox.app.ui.components.VeloxLogoMark
+import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -150,21 +156,27 @@ fun HomeScreen(
             .background(ObsidianVoid)
             .statusBarsPadding()
     ) {
-        // Editorial Top Bar
+        // Branded Editorial Top Bar with Velox Logo Emblem
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 10.dp),
+                .padding(start = 18.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "Velox",
-                color = TextPrimary,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.6).sp,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f)
-            )
+            ) {
+                VeloxLogoMark(size = 32.dp)
+                Text(
+                    text = "Velox",
+                    color = TextPrimary,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-0.6).sp
+                )
+            }
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -222,14 +234,13 @@ fun HomeScreen(
             }
         }
 
-        // Minimalist Editorial Filter Tabs
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        // Sleek Segmented Filter Pill Strip
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            LibraryFilter.entries.forEach { tab ->
+            items(LibraryFilter.entries) { tab ->
                 val selected = filter == tab
                 val count = when (tab) {
                     LibraryFilter.ALL -> downloads.size
@@ -237,44 +248,46 @@ fun HomeScreen(
                     LibraryFilter.TV_SHOWS -> groupedTvShows.size
                     LibraryFilter.ACTIVE -> active.size
                 }
-                Column(
+                Row(
                     modifier = Modifier
-                        .clickable { filter = tab }
-                        .padding(top = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Text(
-                            text = tab.label,
-                            color = if (selected) TextPrimary else TextMuted,
-                            fontSize = 13.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                        .clip(RoundedCornerShape(50))
+                        .background(if (selected) ObsidianCardElevated else ObsidianCard)
+                        .border(
+                            1.dp,
+                            if (selected) VermilionPrimary.copy(alpha = 0.45f) else ObsidianBorderSubtle,
+                            RoundedCornerShape(50)
                         )
-                        if (count > 0 && tab != LibraryFilter.ALL) {
+                        .clickable { filter = tab }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = tab.label,
+                        color = if (selected) TextPrimary else TextSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                    )
+                    if (count > 0 && tab != LibraryFilter.ALL) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (selected) VermilionPrimary else Color.White.copy(alpha = 0.08f))
+                                .padding(horizontal = 6.dp, vertical = 1.dp)
+                        ) {
                             Text(
                                 text = "$count",
-                                color = if (selected) VermilionPrimary else TextMuted.copy(alpha = 0.7f),
-                                fontSize = 11.sp,
+                                color = if (selected) Color.White else TextMuted,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .width(22.dp)
-                            .height(2.5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (selected) VermilionPrimary else Color.Transparent)
-                    )
                 }
             }
         }
 
-        HorizontalDivider(color = ObsidianBorderSubtle, thickness = 1.dp)
+        Spacer(Modifier.height(6.dp))
 
         // Subtle Live Throughput Strip when downloading
         if (summary.activeCount > 0) {
@@ -375,16 +388,24 @@ fun HomeScreen(
                             it.downloadStatus == DownloadStatus.COMPLETED || it.downloadStatus == DownloadStatus.SAVED
                         }
                         if (libraryMovies.isNotEmpty()) {
-                            item { SectionHeader("Movies", libraryMovies.size) }
-                            items(libraryMovies, key = { "m_${it.id}" }) { item ->
-                                DownloadCard(
-                                    item = item,
-                                    onOpenDetail = { onOpenDetail(item) },
-                                    onWatchClick = { onWatchDownload(item) },
-                                    onTogglePauseResume = { onTogglePauseResume(item) },
-                                    onDeleteClick = { onDeleteDownload(item) },
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                                )
+                            item {
+                                SectionHeader("Movies", libraryMovies.size)
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(libraryMovies, key = { "m_${it.id}" }) { item ->
+                                        CinemaPosterCard(
+                                            item = item,
+                                            onOpenDetail = { onOpenDetail(item) },
+                                            onDownloadClick = if (item.downloadStatus == DownloadStatus.SAVED) {
+                                                { onTogglePauseResume(item) }
+                                            } else null,
+                                            modifier = Modifier.width(124.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.height(6.dp))
                             }
                         }
 
@@ -394,17 +415,25 @@ fun HomeScreen(
                             }
                         )
                         if (libraryTv.isNotEmpty()) {
-                            item { SectionHeader("TV Shows", libraryTv.size) }
-                            items(libraryTv, key = { "tv_${it.representative.id}" }) { group ->
-                                DownloadCard(
-                                    item = group.representative,
-                                    onOpenDetail = { onOpenDetail(group.representative) },
-                                    onWatchClick = { onWatchDownload(group.representative) },
-                                    onTogglePauseResume = { onTogglePauseResume(group.representative) },
-                                    onDeleteClick = { onDeleteDownload(group.representative) },
-                                    badgeOverride = if (group.episodeCount > 1) "${group.episodeCount} EPS" else null,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                                )
+                            item {
+                                SectionHeader("TV Shows", libraryTv.size)
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(libraryTv, key = { "tv_${it.representative.id}" }) { group ->
+                                        CinemaPosterCard(
+                                            item = group.representative,
+                                            onOpenDetail = { onOpenDetail(group.representative) },
+                                            onDownloadClick = if (group.representative.downloadStatus == DownloadStatus.SAVED) {
+                                                { onTogglePauseResume(group.representative) }
+                                            } else null,
+                                            badgeOverride = if (group.episodeCount > 1) "${group.episodeCount} EPS" else null,
+                                            modifier = Modifier.width(124.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.height(6.dp))
                             }
                         }
                     }
@@ -414,21 +443,35 @@ fun HomeScreen(
                             item {
                                 EmptyFilterState(
                                     title = "No movies yet",
-                                    subtitle = "Add a direct movie link to stream or save it for later.",
+                                    subtitle = "Add a direct movie link or local folder to build your cinema library.",
                                     actionLabel = "Add Movie Link",
                                     onAction = onAddLinkClick
                                 )
                             }
                         } else {
-                            items(movies, key = { "fm_${it.id}" }) { item ->
-                                DownloadCard(
-                                    item = item,
-                                    onOpenDetail = { onOpenDetail(item) },
-                                    onWatchClick = { onWatchDownload(item) },
-                                    onTogglePauseResume = { onTogglePauseResume(item) },
-                                    onDeleteClick = { onDeleteDownload(item) },
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                                )
+                            val rows = movies.chunked(3)
+                            items(rows.size, key = { "mrow_$it" }) { rowIdx ->
+                                val rowItems = rows[rowIdx]
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    rowItems.forEach { item ->
+                                        CinemaPosterCard(
+                                            item = item,
+                                            onOpenDetail = { onOpenDetail(item) },
+                                            onDownloadClick = if (item.downloadStatus == DownloadStatus.SAVED) {
+                                                { onTogglePauseResume(item) }
+                                            } else null,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    repeat(3 - rowItems.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
                             }
                         }
                     }
@@ -438,22 +481,36 @@ fun HomeScreen(
                             item {
                                 EmptyFilterState(
                                     title = "No TV shows yet",
-                                    subtitle = "Add an episode link and Velox will automatically detect the show, season & episodes.",
+                                    subtitle = "Add an episode link or local folder and Velox will group episodes by season automatically.",
                                     actionLabel = "Add Episode Link",
                                     onAction = onAddLinkClick
                                 )
                             }
                         } else {
-                            items(groupedTvShows, key = { "ftv_${it.representative.id}" }) { group ->
-                                DownloadCard(
-                                    item = group.representative,
-                                    onOpenDetail = { onOpenDetail(group.representative) },
-                                    onWatchClick = { onWatchDownload(group.representative) },
-                                    onTogglePauseResume = { onTogglePauseResume(group.representative) },
-                                    onDeleteClick = { onDeleteDownload(group.representative) },
-                                    badgeOverride = if (group.episodeCount > 1) "${group.episodeCount} EPS" else null,
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                                )
+                            val rows = groupedTvShows.chunked(3)
+                            items(rows.size, key = { "tvrow_$it" }) { rowIdx ->
+                                val rowItems = rows[rowIdx]
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    rowItems.forEach { group ->
+                                        CinemaPosterCard(
+                                            item = group.representative,
+                                            onOpenDetail = { onOpenDetail(group.representative) },
+                                            onDownloadClick = if (group.representative.downloadStatus == DownloadStatus.SAVED) {
+                                                { onTogglePauseResume(group.representative) }
+                                            } else null,
+                                            badgeOverride = if (group.episodeCount > 1) "${group.episodeCount} EPS" else null,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    repeat(3 - rowItems.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
                             }
                         }
                     }
@@ -802,6 +859,161 @@ private fun EmptyFilterState(
 }
 
 @Composable
+private fun CinemaPosterCard(
+    item: DownloadEntity,
+    onOpenDetail: () -> Unit,
+    onDownloadClick: (() -> Unit)? = null,
+    badgeOverride: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val parsed = remember(item.fileName) { MediaFilenameParser.parse(item.fileName) }
+    val title = item.displayTitle.ifBlank { parsed.cleanTitle.ifBlank { item.fileName } }
+    val year = item.year.ifBlank { parsed.year ?: "" }
+    val topBadge = badgeOverride ?: parsed.qualityBadges.firstOrNull()
+    val watchedFrac = if (item.durationMs > 0L) {
+        (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+
+    Column(
+        modifier = modifier.clickable(onClick = onOpenDetail)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .clip(RoundedCornerShape(14.dp))
+                .border(1.dp, ObsidianBorder, RoundedCornerShape(14.dp))
+        ) {
+            PosterArt(
+                posterUri = item.posterUri,
+                title = title,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.0f to Color.Black.copy(alpha = 0.28f),
+                                0.35f to Color.Transparent,
+                                0.72f to Color.Transparent,
+                                1.0f to Color.Black.copy(alpha = 0.72f)
+                            )
+                        )
+                    )
+            )
+
+            // Top-Left Quality / Episode Count Micro-Badge
+            if (topBadge != null) {
+                val isPremium = topBadge == "4K" || topBadge == "DV" || topBadge == "HDR"
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(7.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color.Black.copy(alpha = 0.72f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = topBadge,
+                        color = when {
+                            badgeOverride != null -> ElectricTeal
+                            isPremium -> CinemaAmber
+                            else -> Color.White.copy(alpha = 0.92f)
+                        },
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.4.sp
+                    )
+                }
+            }
+
+            // Top-Right Rating Pill
+            if (item.rating.isNotBlank()) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(7.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color.Black.copy(alpha = 0.72f))
+                        .padding(horizontal = 5.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Icon(Icons.Rounded.Star, contentDescription = null, tint = CinemaAmber, modifier = Modifier.size(10.dp))
+                    Text(item.rating, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            // Bottom-Right Quick Download Button for Saved Links
+            if (onDownloadClick != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(7.dp)
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.76f))
+                        .border(1.dp, ElectricTeal.copy(alpha = 0.55f), CircleShape)
+                        .clickable(onClick = onDownloadClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = "Download",
+                        tint = ElectricTeal,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            }
+
+            // Bottom Watch Progress Strip
+            if (watchedFrac > 0.02f) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .height(3.5.dp)
+                        .background(Color.White.copy(alpha = 0.22f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(watchedFrac)
+                            .fillMaxHeight()
+                            .background(VermilionPrimary)
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(7.dp))
+        Text(
+            text = title,
+            color = TextPrimary,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        val subLine = when {
+            item.downloadStatus == DownloadStatus.SAVED -> listOfNotNull(year.takeIf { it.isNotBlank() }, "Saved").joinToString(" · ")
+            year.isNotBlank() -> year
+            else -> ""
+        }
+        if (subLine.isNotBlank()) {
+            Text(
+                text = subLine,
+                color = if (item.downloadStatus == DownloadStatus.SAVED) ElectricTeal.copy(alpha = 0.85f) else TextMuted,
+                fontSize = 10.5.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
 private fun EmptyLibraryState(
     onAddLinkClick: () -> Unit,
     onOpenLocalVideoClick: () -> Unit
@@ -813,32 +1025,20 @@ private fun EmptyLibraryState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(ObsidianCard),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Rounded.PlayArrow,
-                contentDescription = null,
-                tint = VermilionPrimary,
-                modifier = Modifier.size(32.dp)
-            )
-        }
+        VeloxLogoMark(size = 64.dp)
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Nothing in your library",
+            text = "Your cinema library awaits",
             color = TextPrimary,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.3).sp
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Paste a direct video link or send downloads from Firefox to start watching immediately.",
+            text = "Paste a direct link, send from Firefox, or scan a local folder to watch movies and shows immediately.",
             color = TextSecondary,
-            fontSize = 14.sp,
+            fontSize = 13.5.sp,
             textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
@@ -857,10 +1057,11 @@ private fun EmptyLibraryState(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(ObsidianCard)
+                    .border(1.dp, ObsidianBorder, RoundedCornerShape(50))
                     .clickable(onClick = onOpenLocalVideoClick)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Text("Local File", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text("Local Folders", color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

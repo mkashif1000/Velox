@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.velox.app.R
 import com.velox.app.VeloxApp
 import com.velox.app.ui.MainActivity
 import com.velox.app.util.FormatUtils
@@ -92,7 +93,7 @@ class DownloadForegroundService : Service() {
         val subtitle = "${summary.primaryProgress}%  •  ${FormatUtils.formatSpeed(summary.totalSpeedBytesPerSec)}  •  Tap to watch"
 
         return NotificationCompat.Builder(this, VeloxApp.CHANNEL_DOWNLOADS)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setSmallIcon(R.drawable.ic_velox_notification)
             .setContentTitle(title)
             .setContentText(subtitle)
             .setProgress(100, summary.primaryProgress, summary.primaryProgress == 0)

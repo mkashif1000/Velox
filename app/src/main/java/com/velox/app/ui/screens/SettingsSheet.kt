@@ -25,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,7 +56,10 @@ import com.velox.app.data.SubtitlePosition
 import com.velox.app.data.SubtitlePreset
 import com.velox.app.data.SubtitleSize
 import com.velox.app.data.VeloxSettings
+import com.velox.app.ui.components.VeloxLogoMark
 import com.velox.app.ui.theme.ElectricTeal
+import com.velox.app.ui.theme.ElectricTealDim
+import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -292,42 +297,98 @@ fun SettingsSheet(
             // ==================== APP UPDATES SECTION ====================
             SettingsSectionLabel("APP UPDATES")
 
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(ObsidianCard)
                     .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
-                    .clickable(enabled = !isCheckingForUpdate, onClick = onCheckForUpdate)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(16.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Velox v$currentVersion",
-                        color = TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = if (isCheckingForUpdate) "Checking GitHub Releases..." else "Tap to check for new versions on GitHub",
-                        color = TextMuted,
-                        fontSize = 11.sp
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    VeloxLogoMark(size = 40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Velox",
+                                color = TextPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(ElectricTealDim)
+                                    .border(1.dp, ElectricTeal.copy(alpha = 0.25f), RoundedCornerShape(6.dp))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = "v$currentVersion",
+                                    color = ElectricTeal,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = if (isCheckingForUpdate) "Checking GitHub Releases..." else "GitHub Releases · Automatic updates",
+                            color = TextMuted,
+                            fontSize = 11.sp
+                        )
+                    }
                 }
+
+                Spacer(Modifier.height(14.dp))
+
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(ElectricTeal.copy(alpha = 0.14f))
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ObsidianCardElevated)
+                        .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
+                        .clickable(enabled = !isCheckingForUpdate, onClick = onCheckForUpdate),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = if (isCheckingForUpdate) "Checking..." else "Check Now",
-                        color = ElectricTeal,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (isCheckingForUpdate) {
+                            CircularProgressIndicator(
+                                color = ElectricTeal,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Text(
+                                text = "Checking for Updates...",
+                                color = TextSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                tint = ElectricTeal,
+                                modifier = Modifier.size(17.dp)
+                            )
+                            Text(
+                                text = "Check for Updates",
+                                color = TextPrimary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
             }
         }
