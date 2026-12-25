@@ -346,16 +346,18 @@ fun MediaDetailScreen(
                                 onDismissRequest = { showMoreMenu = false },
                                 containerColor = ObsidianSurface
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text("Update Video Link", color = TextPrimary, fontSize = 14.sp) },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.Link, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
-                                    },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        editingLinkTarget = item
-                                    }
-                                )
+                                if (item.url.isNotBlank()) {
+                                    DropdownMenuItem(
+                                        text = { Text("Update Video Link", color = TextPrimary, fontSize = 14.sp) },
+                                        leadingIcon = {
+                                            Icon(Icons.Rounded.Link, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                                        },
+                                        onClick = {
+                                            showMoreMenu = false
+                                            editingLinkTarget = item
+                                        }
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text("Change Match", color = TextPrimary, fontSize = 14.sp) },
                                     leadingIcon = {
@@ -739,7 +741,7 @@ fun MediaDetailScreen(
                         else onAddEpisodeLink(ep.season, ep.number)
                     },
                     onDownloadClick = matchedDownload?.let { dl -> { onTogglePauseResume(dl) } },
-                    onUpdateLinkClick = matchedDownload?.let { dl -> { editingLinkTarget = dl } },
+                    onUpdateLinkClick = matchedDownload?.takeIf { it.url.isNotBlank() }?.let { dl -> { editingLinkTarget = dl } },
                     onAddLinkClick = if (matchedDownload == null) { { onAddEpisodeLink(ep.season, ep.number) } } else null
                 )
             }

@@ -121,6 +121,7 @@ class MainActivity : ComponentActivity() {
                 var showLocalFoldersSheet by remember { mutableStateOf(false) }
                 var isScanningFolders by remember { mutableStateOf(false) }
                 var folderScanStatus by remember { mutableStateOf("") }
+                var hasRunStartupFolderScan by remember { mutableStateOf(false) }
                 var pendingDeleteDownload by remember { mutableStateOf<DownloadEntity?>(null) }
                 var alsoDeleteStorageFile by remember { mutableStateOf(false) }
 
@@ -163,9 +164,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Automatically scan user's watched local folders in the background on startup
+                // Automatically scan user's watched local folders ONCE on startup (never redundantly on remove!)
                 LaunchedEffect(settings.watchedFolders) {
-                    if (settings.watchedFolders.isNotEmpty() && !isScanningFolders) {
+                    if (!hasRunStartupFolderScan && settings.watchedFolders.isNotEmpty()) {
+                        hasRunStartupFolderScan = true
                         triggerFolderScan(settings.watchedFolders, showToast = false)
                     }
                 }
@@ -253,18 +255,36 @@ class MainActivity : ComponentActivity() {
                             },
                             onUpdateMetadata = { meta ->
                                 scope.launch {
-                                    app.database.downloadDao().updateMetadata(
-                                        id = openDetailDownload.id,
-                                        displayTitle = meta.title,
-                                        posterUri = meta.posterUrl,
-                                        overview = meta.overview,
-                                        cast = meta.cast,
-                                        year = meta.year,
-                                        rating = meta.rating,
-                                        genres = meta.genres,
-                                        mediaType = meta.mediaType
-                                    )
+                                    // For TV Shows, update ALL episodes belonging to this show so the series never splits!
+                                    val oldTitle = openDetailDownload.displayTitle.ifBlank {
+                                        MediaFilenameParser.parse(openDetailDownload.fileName).cleanTitle
+                                    }
+                                    val targets = if (openDetailDownload.mediaType.equals("TV Show", ignoreCase = true) ||
+                                        openDetailDownload.seasonNumber != null ||
+                                        openDetailDownload.episodeNumber != null
+                                    ) {
+                                        downloads.filter { dl ->
+                                            val t = dl.displayTitle.ifBlank { MediaFilenameParser.parse(dl.fileName).cleanTitle }
+                                            t.equals(oldTitle, ignoreCase = true)
+                                        }.ifEmpty { listOf(openDetailDownload) }
+                                    } else {
+                                        listOf(openDetailDownload)
+                                    }
+                                    targets.forEach { target ->
+                                        app.database.downloadDao().updateMetadata(
+                                            id = target.id,
+                                            displayTitle = meta.title,
+                                            posterUri = meta.posterUrl,
+                                            overview = meta.overview,
+                                            cast = meta.cast,
+                                            year = meta.year,
+                                            rating = meta.rating,
+                                            genres = meta.genres,
+                                            mediaType = meta.mediaType
+                                        )
+                                    }
                                 }
+                                Toast.makeText(this@MainActivity, "Updated match to ${meta.title}", Toast.LENGTH_SHORT).show()
                             },
                             onToggleWatched = { markWatched ->
                                 scope.launch {
@@ -699,7 +719,7 @@ class MainActivity : ComponentActivity() {
                                     fontSize = 13.sp,
                                     lineHeight = 19.sp
                                 )
-                                if (target.downloadedBytes > 0L) {
+                                if (target.downloadStatus != DownloadStatus.SAVED && target.downloadedBytes > 0L) {
                                     Spacer(Modifier.size(14.dp))
                                     Row(
                                         modifier = Modifier

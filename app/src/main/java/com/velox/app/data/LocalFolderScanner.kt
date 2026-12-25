@@ -48,10 +48,27 @@ class LocalFolderScanner(
         val existingPaths = existing.map { it.filePath }.toHashSet()
 
         val discovered = mutableListOf<DiscoveredVideo>()
+        var successfullyScannedFolders = 0
         for (treeUriStr in folderUris) {
             val treeUri = runCatching { Uri.parse(treeUriStr) }.getOrNull() ?: continue
             val rootDocId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull() ?: continue
-            scanTreeRecursive(treeUri, rootDocId, 0, discovered)
+            if (scanTreeRecursive(treeUri, rootDocId, 0, discovered)) {
+                successfullyScannedFolders++
+            }
+        }
+
+        // Remove orphaned local-folder entries whose files were deleted outside the app
+        // (only when every watched folder was reachable, so an unmounted SD card never wipes entries!)
+        if (successfullyScannedFolders == folderUris.size && successfullyScannedFolders > 0) {
+            val discoveredUriSet = discovered.map { it.uri.toString() }.toHashSet()
+            existing.forEach { item ->
+                if (item.url.isBlank() &&
+                    item.filePath.startsWith("content://") &&
+                    item.filePath !in discoveredUriSet
+                ) {
+                    downloadDao.deleteById(item.id)
+                }
+            }
         }
 
         val newVideos = discovered.filter { it.uri.toString() !in existingPaths }
@@ -124,8 +141,8 @@ class LocalFolderScanner(
         parentDocId: String,
         depth: Int,
         out: MutableList<DiscoveredVideo>
-    ) {
-        if (depth > MAX_DEPTH) return
+    ): Boolean {
+        if (depth > MAX_DEPTH) return true
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentDocId)
         val projection = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -133,18 +150,20 @@ class LocalFolderScanner(
             DocumentsContract.Document.COLUMN_MIME_TYPE,
             DocumentsContract.Document.COLUMN_SIZE
         )
-        runCatching {
-            context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
-                val idCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-                val nameCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-                val mimeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
-                val sizeCol = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
+        return runCatching {
+            val cursor = context.contentResolver.query(childrenUri, projection, null, null, null)
+                ?: return@runCatching false
+            cursor.use {
+                val idCol = it.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                val nameCol = it.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                val mimeCol = it.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                val sizeCol = it.getColumnIndex(DocumentsContract.Document.COLUMN_SIZE)
 
-                while (cursor.moveToNext()) {
-                    val docId = if (idCol >= 0) cursor.getString(idCol) else continue
-                    val name = if (nameCol >= 0) cursor.getString(nameCol) ?: "" else ""
-                    val mime = if (mimeCol >= 0) cursor.getString(mimeCol) ?: "" else ""
-                    val size = if (sizeCol >= 0) cursor.getLong(sizeCol) else 0L
+                while (it.moveToNext()) {
+                    val docId = if (idCol >= 0) it.getString(idCol) else continue
+                    val name = if (nameCol >= 0) it.getString(nameCol) ?: "" else ""
+                    val mime = if (mimeCol >= 0) it.getString(mimeCol) ?: "" else ""
+                    val size = if (sizeCol >= 0) it.getLong(sizeCol) else 0L
 
                     if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
                         // Skip hidden/system folders like .thumbnails
@@ -157,7 +176,8 @@ class LocalFolderScanner(
                     }
                 }
             }
-        }
+            true
+        }.getOrDefault(false)
     }
 
     private fun isVideoFile(name: String, mime: String): Boolean {
