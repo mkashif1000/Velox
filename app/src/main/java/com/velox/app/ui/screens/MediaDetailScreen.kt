@@ -78,9 +78,12 @@ import com.velox.app.data.MetadataSearchService
 import com.velox.app.data.TvEpisodeMetadata
 import com.velox.app.ui.components.MetadataSearchSheet
 import com.velox.app.ui.components.PosterArt
+import com.velox.app.ui.theme.ChampagneGold
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
@@ -260,17 +263,18 @@ fun MediaDetailScreen(
                         .background(
                             Brush.verticalGradient(
                                 colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.58f),
-                                    0.28f to Color.Transparent,
-                                    0.50f to ObsidianVoid.copy(alpha = 0.55f),
-                                    0.76f to ObsidianVoid.copy(alpha = 0.92f),
+                                    0.0f to ObsidianVoid.copy(alpha = 0.68f),
+                                    0.22f to Color.Transparent,
+                                    0.38f to ObsidianVoid.copy(alpha = 0.52f),
+                                    0.60f to ObsidianVoid.copy(alpha = 0.88f),
+                                    0.80f to ObsidianVoid.copy(alpha = 0.98f),
                                     1.0f to ObsidianVoid
                                 )
                             )
                         )
                 )
 
-                // Ultra-Clean Floating Top Bar: Back on left, More Menu (⋮) on right (zero clutter!)
+                // Ultra-Clean Floating Top Bar: Identical frosted-dark Back & More (⋮) circles
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -283,15 +287,15 @@ fun MediaDetailScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.52f))
-                            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+                            .background(ObsidianVoid.copy(alpha = 0.64f))
+                            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
                             .clickable(onClick = onBack),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White,
+                            tint = LuminousIvory,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -302,15 +306,15 @@ fun MediaDetailScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.52f))
-                                .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+                                .background(ObsidianVoid.copy(alpha = 0.64f))
+                                .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
                                 .clickable { showMoreMenu = true },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Rounded.MoreVert,
                                 contentDescription = "More options",
-                                tint = Color.White,
+                                tint = LuminousIvory,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -392,10 +396,10 @@ fun MediaDetailScreen(
                     ).joinToString("  ·  ")
                     Text(
                         text = topTag,
-                        color = ElectricTeal,
+                        color = ChampagneGold,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.4.sp
+                        letterSpacing = 1.6.sp
                     )
 
                     Spacer(Modifier.height(6.dp))
@@ -497,22 +501,22 @@ fun MediaDetailScreen(
                 }
                 val pct = (item.progressFraction * 100).roundToInt()
 
-                // Primary Full-Width Play CTA (Apple TV+ / Netflix style — never wraps or cramps!)
+                // Primary Full-Width Luminous Ivory Play CTA (Apple TV+ / Netflix signature look!)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(VermilionPrimary)
+                        .background(LuminousIvory)
                         .clickable { onWatchClick(item) },
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = InkOnPrimary, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = playLabel,
-                            color = Color.White,
+                            color = InkOnPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -535,9 +539,9 @@ fun MediaDetailScreen(
                     }
                     val secondaryLabel = when (status) {
                         DownloadStatus.SAVED -> "Download$epSuffix"
-                        DownloadStatus.DOWNLOADING -> "Pause Download  ·  $pct%"
+                        DownloadStatus.DOWNLOADING -> "Pause Download"
                         DownloadStatus.QUEUED -> "Connecting..."
-                        DownloadStatus.PAUSED -> "Resume Download  ·  $pct%"
+                        DownloadStatus.PAUSED -> "Resume Download"
                         DownloadStatus.FAILED -> "Retry Download"
                         DownloadStatus.COMPLETED -> "Offline Ready"
                     }
@@ -574,30 +578,29 @@ fun MediaDetailScreen(
                 if (!isSaved || watchedFrac > 0f) {
                     Spacer(Modifier.height(14.dp))
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.09f))
-                    ) {
-                        if (item.progressFraction > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(item.progressFraction)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (status == DownloadStatus.FAILED) ErrorCrimson else ElectricTeal)
-                            )
-                        }
-                        if (watchedFrac > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(watchedFrac)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(50))
-                                    .background(VermilionPrimary)
-                            )
+                    val barFrac = if (isCompleted) watchedFrac else item.progressFraction
+                    val barColor = when {
+                        status == DownloadStatus.FAILED -> ErrorCrimson
+                        isCompleted -> LuminousIvory
+                        else -> ElectricTeal
+                    }
+                    if (barFrac > 0f || !isCompleted) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.White.copy(alpha = 0.09f))
+                        ) {
+                            if (barFrac > 0f) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(barFrac.coerceIn(0.03f, 1f))
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(50))
+                                        .background(barColor)
+                                )
+                            }
                         }
                     }
 
@@ -650,8 +653,8 @@ fun MediaDetailScreen(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!expandOverview && liveOverview.length > 140) {
-                        Spacer(Modifier.height(4.dp))
-                        Text("Read more", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(5.dp))
+                        Text("Read more", color = ChampagneGold, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -935,12 +938,11 @@ private fun CastPortraitItem(member: CastMember) {
         Text(
             text = member.name,
             color = TextPrimary,
-            fontSize = 11.sp,
+            fontSize = 11.5.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            lineHeight = 14.sp
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         if (member.role.isNotBlank()) {
             Spacer(Modifier.height(2.dp))
@@ -982,10 +984,13 @@ fun EpisodeThumbnailRow(
         ) {
             Box(
                 modifier = Modifier
-                    .width(136.dp)
-                    .height(78.dp)
+                    .width(132.dp)
+                    .height(74.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(ObsidianCardElevated),
+                    .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(10.dp))
+                    .background(
+                        Brush.linearGradient(listOf(ObsidianCardElevated, ObsidianCard))
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 if (!episode.thumbnailUrl.isNullOrBlank()) {
@@ -995,55 +1000,54 @@ fun EpisodeThumbnailRow(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = if (linkedDownload != null) 0.22f else 0.35f))
+                    )
                 } else {
-                    PosterArt(posterUri = fallbackPoster, title = episode.name, modifier = Modifier.fillMaxSize())
+                    // Sleek dark-velvet cinema placeholder for TBA / missing episode stills (zero chopped posters!)
+                    Text(
+                        text = episode.number.toString().padStart(2, '0'),
+                        color = TextMuted.copy(alpha = 0.65f),
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = if (linkedDownload != null) 0.22f else 0.45f))
-                )
                 if (linkedDownload != null) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(32.dp)
                             .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.65f)),
+                            .background(Color.Black.copy(alpha = 0.65f))
+                            .border(1.dp, Color.White.copy(alpha = 0.24f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", tint = Color.White, modifier = Modifier.size(19.dp))
                     }
                 }
-                val dlFrac = linkedDownload?.progressFraction ?: 0f
-                if (dlFrac > 0f || watchedFrac > 0f) {
+                val epBarFrac = if (linkedDownload?.downloadStatus == DownloadStatus.COMPLETED) watchedFrac else (linkedDownload?.progressFraction ?: 0f)
+                val epBarColor = if (linkedDownload?.downloadStatus == DownloadStatus.COMPLETED) LuminousIvory else ElectricTeal
+                if (epBarFrac > 0.02f) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .height(3.5.dp)
-                            .background(Color.White.copy(alpha = 0.22f))
+                            .height(3.dp)
+                            .background(Color.White.copy(alpha = 0.18f))
                     ) {
-                        if (dlFrac > 0f && linkedDownload?.downloadStatus != DownloadStatus.COMPLETED) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(dlFrac)
-                                    .fillMaxHeight()
-                                    .background(ElectricTeal)
-                            )
-                        }
-                        if (watchedFrac > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(watchedFrac)
-                                    .fillMaxHeight()
-                                    .background(VermilionPrimary)
-                            )
-                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(epBarFrac.coerceIn(0.05f, 1f))
+                                .fillMaxHeight()
+                                .background(epBarColor)
+                        )
                     }
                 }
             }
 
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -1052,39 +1056,35 @@ fun EpisodeThumbnailRow(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    lineHeight = 18.sp
                 )
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(4.dp))
                 val statusLabel = when (linkedDownload?.downloadStatus) {
-                    DownloadStatus.SAVED -> "Link saved"
+                    DownloadStatus.SAVED -> "Saved"
                     DownloadStatus.DOWNLOADING -> {
                         val pct = (linkedDownload.progressFraction * 100).roundToInt()
-                        val spd = if (linkedDownload.speedBytesPerSec > 0L) " · ${FormatUtils.formatSpeed(linkedDownload.speedBytesPerSec)}" else ""
-                        "Downloading $pct%$spd"
+                        "$pct%"
                     }
-                    DownloadStatus.QUEUED -> "Connecting..."
+                    DownloadStatus.QUEUED -> "Connecting"
                     DownloadStatus.PAUSED -> "Paused ${(linkedDownload.progressFraction * 100).roundToInt()}%"
-                    DownloadStatus.FAILED -> "Failed · Tap link to update"
-                    DownloadStatus.COMPLETED -> "Offline ready"
+                    DownloadStatus.FAILED -> "Failed"
+                    DownloadStatus.COMPLETED -> "Offline"
                     null -> null
                 }
-                if (episode.runtimeMin > 0) {
+                val metaLine = buildList {
+                    if (episode.runtimeMin > 0) add("${episode.runtimeMin}m")
+                    if (statusLabel != null) add(statusLabel)
+                }.joinToString("  ·  ")
+                if (metaLine.isNotBlank()) {
                     Text(
-                        text = "${episode.runtimeMin}m",
-                        color = TextMuted,
-                        fontSize = 11.sp
-                    )
-                }
-                if (statusLabel != null) {
-                    Text(
-                        text = statusLabel,
+                        text = metaLine,
                         color = when (linkedDownload?.downloadStatus) {
                             DownloadStatus.SAVED, DownloadStatus.DOWNLOADING -> ElectricTeal
-                            DownloadStatus.COMPLETED -> TextSecondary
                             DownloadStatus.FAILED -> ErrorCrimson
                             else -> TextMuted
                         },
-                        fontSize = 11.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1095,15 +1095,16 @@ fun EpisodeThumbnailRow(
             if (linkedDownload != null) {
                 Spacer(Modifier.width(8.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (onUpdateLinkClick != null) {
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
+                                .size(30.dp)
                                 .clip(CircleShape)
-                                .background(ObsidianCardElevated)
+                                .background(ObsidianCard)
+                                .border(1.dp, ObsidianBorderSubtle, CircleShape)
                                 .clickable(onClick = onUpdateLinkClick),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1111,7 +1112,7 @@ fun EpisodeThumbnailRow(
                                 imageVector = Icons.Rounded.Link,
                                 contentDescription = "Update episode link",
                                 tint = TextSecondary,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -1120,9 +1121,10 @@ fun EpisodeThumbnailRow(
                             linkedDownload.downloadStatus == DownloadStatus.QUEUED
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
+                                .size(30.dp)
                                 .clip(CircleShape)
-                                .background(if (isEpActive) ElectricTeal.copy(alpha = 0.16f) else ObsidianCardElevated)
+                                .background(ElectricTeal.copy(alpha = 0.16f))
+                                .border(1.dp, ElectricTeal.copy(alpha = 0.35f), CircleShape)
                                 .clickable(onClick = onDownloadClick),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1134,7 +1136,7 @@ fun EpisodeThumbnailRow(
                                 },
                                 contentDescription = if (isEpActive) "Pause download" else "Download episode",
                                 tint = ElectricTeal,
-                                modifier = Modifier.size(17.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                         }
                     }
@@ -1143,9 +1145,10 @@ fun EpisodeThumbnailRow(
                 Spacer(Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(30.dp)
                         .clip(CircleShape)
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorderSubtle, CircleShape)
                         .clickable(onClick = onAddLinkClick),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1153,7 +1156,7 @@ fun EpisodeThumbnailRow(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = "Add episode link",
                         tint = TextMuted,
-                        modifier = Modifier.size(17.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }

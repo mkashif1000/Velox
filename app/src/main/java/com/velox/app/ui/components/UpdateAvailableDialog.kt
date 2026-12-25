@@ -38,6 +38,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ElectricTealDim
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
@@ -215,13 +217,13 @@ fun UpdateAvailableDialog(
 
             Spacer(Modifier.height(18.dp))
 
-            // Primary Full-Width CTA
+            // Primary Full-Width Luminous Ivory CTA
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (isDownloading) ObsidianCard else VermilionPrimary)
+                    .background(if (isDownloading) ObsidianCard else LuminousIvory)
                     .clickable(enabled = !isDownloading, onClick = onPrimaryAction),
                 contentAlignment = Alignment.Center
             ) {
@@ -240,12 +242,12 @@ fun UpdateAvailableDialog(
                         Icon(
                             imageVector = if (isReadyToInstall) Icons.Rounded.InstallMobile else Icons.Rounded.Download,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = InkOnPrimary,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = if (isReadyToInstall) "Install Update" else "Update Now",
-                            color = Color.White,
+                            color = InkOnPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +40,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.velox.app.ui.theme.ElectricTeal
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
+import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -76,31 +80,33 @@ fun LocalFoldersSheet(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f).padding(end = 14.dp)) {
                     Text(
                         text = "Local Library",
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
+                    Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "Auto-scan folders for movies & TV shows with metadata",
+                        text = "Auto-scan folders for movies & TV shows",
                         fontSize = 12.sp,
                         color = TextMuted
                     )
                 }
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorder, CircleShape)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(17.dp))
                 }
             }
 
@@ -116,14 +122,14 @@ fun LocalFoldersSheet(
                         .weight(1f)
                         .height(48.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(VermilionPrimary)
+                        .background(LuminousIvory)
                         .clickable(enabled = !isScanning, onClick = onAddFolderClick),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = null, tint = InkOnPrimary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text("Add Folder", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Add Folder", color = InkOnPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
 
                 Row(
@@ -202,18 +208,42 @@ fun LocalFoldersSheet(
             Spacer(Modifier.height(10.dp))
 
             if (watchedFolders.isEmpty()) {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .background(ObsidianCard)
-                        .padding(horizontal = 18.dp, vertical = 22.dp),
-                    contentAlignment = Alignment.Center
+                        .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(ObsidianCardElevated),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.FolderOpen,
+                            contentDescription = null,
+                            tint = TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "No folders added yet. Tap Add Folder to scan your Movies, Downloads, or Shows folders automatically.",
+                        text = "No folders added yet",
+                        color = TextPrimary,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Tap Add Folder to scan Movies, Downloads, or Shows automatically.",
                         color = TextMuted,
                         fontSize = 12.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         lineHeight = 18.sp
                     )
                 }

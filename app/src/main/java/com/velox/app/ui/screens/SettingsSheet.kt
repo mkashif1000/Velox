@@ -57,8 +57,11 @@ import com.velox.app.data.SubtitlePreset
 import com.velox.app.data.SubtitleSize
 import com.velox.app.data.VeloxSettings
 import com.velox.app.ui.components.VeloxLogoMark
+import com.velox.app.ui.theme.ChampagneGold
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ElectricTealDim
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
@@ -97,23 +100,23 @@ fun SettingsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
+                .padding(bottom = 28.dp)
         ) {
-            // Clean Header
+            // Sticky Header (never clips scrolled cards under drag handle!)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                     Text(
                         text = "Settings",
-                        fontSize = 22.sp,
+                        fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = "Playback, downloads, metadata & updates",
                         fontSize = 12.sp,
@@ -122,17 +125,26 @@ fun SettingsSheet(
                 }
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorder, CircleShape)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(17.dp))
                 }
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
+            HorizontalDivider(color = ObsidianBorderSubtle)
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 16.dp, bottom = 8.dp)
+            ) {
 
             // ==================== PLAYBACK & DECODER SECTION ====================
             SettingsSectionLabel("PLAYBACK & DECODER")
@@ -158,7 +170,7 @@ fun SettingsSheet(
                             Text(mode.description, color = TextMuted, fontSize = 11.sp)
                         }
                         if (selected) {
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = VermilionPrimary, modifier = Modifier.size(19.dp))
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(19.dp))
                         }
                     }
                     if (idx < DecoderMode.entries.lastIndex) {
@@ -249,8 +261,18 @@ fun SettingsSheet(
                 Spacer(Modifier.height(10.dp))
 
                 Text("Storage Location", color = TextMuted, fontSize = 11.sp)
-                Spacer(Modifier.height(2.dp))
-                Text(downloadPath, color = TextSecondary, fontSize = 11.sp)
+                Spacer(Modifier.height(3.dp))
+                val friendlyPath = downloadPath
+                    .replace("/storage/emulated/0/", "Internal Storage › ")
+                    .replace("Android/data/com.velox.app/files/", "")
+                    .replace("/", " › ")
+                Text(
+                    text = friendlyPath,
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
 
             Spacer(Modifier.height(22.dp))
@@ -280,10 +302,10 @@ fun SettingsSheet(
                     placeholder = { Text("Paste TMDB API key (optional)", color = TextMuted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VermilionPrimary,
-                        unfocusedBorderColor = Color.Transparent,
-                        focusedContainerColor = ObsidianVoid,
-                        unfocusedContainerColor = ObsidianVoid,
+                        focusedBorderColor = ChampagneGold,
+                        unfocusedBorderColor = ObsidianBorder,
+                        focusedContainerColor = ObsidianSurface,
+                        unfocusedContainerColor = ObsidianSurface,
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary
                     ),
@@ -391,6 +413,7 @@ fun SettingsSheet(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -425,8 +448,8 @@ private fun SettingsSwitchRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = VermilionPrimary,
+                checkedThumbColor = InkOnPrimary,
+                checkedTrackColor = ChampagneGold,
                 uncheckedThumbColor = TextSecondary,
                 uncheckedTrackColor = ObsidianCardElevated
             )
@@ -443,15 +466,15 @@ private fun SettingsChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) VermilionPrimary else ObsidianCardElevated)
+            .background(if (selected) LuminousIvory else ObsidianCardElevated)
             .clickable(onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 8.dp)
     ) {
         Text(
             text = label,
-            color = if (selected) Color.White else TextSecondary,
+            color = if (selected) InkOnPrimary else TextSecondary,
             fontSize = 12.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
         )
     }
 }

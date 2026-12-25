@@ -20,14 +20,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.velox.app.ui.theme.ElectricTeal
+import com.velox.app.ui.theme.ChampagneGold
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
-import com.velox.app.ui.theme.VermilionGlow
-import com.velox.app.ui.theme.VermilionPrimary
 
 /**
- * Crisp geometric Velox brand emblem matching the adaptive launcher icon.
- * Used consistently in the Home header, Settings update card, Update modal, and empty states.
+ * Flagship Velox v2.0 Brand Emblem — Midnight Velvet + Luminous Ivory Prism + Champagne Gold ribbon.
  */
 @Composable
 fun VeloxLogoMark(
@@ -41,7 +39,7 @@ fun VeloxLogoMark(
             .clip(RoundedCornerShape(corner))
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF1D1D28), Color(0xFF0E0E14))
+                    listOf(Color(0xFF1A1E2B), Color(0xFF0A0C12))
                 )
             )
             .border(1.dp, ObsidianBorder, RoundedCornerShape(corner))
@@ -52,15 +50,15 @@ fun VeloxLogoMark(
             val w = this.size.width
             val h = this.size.height
 
-            // Glacier Ice kinetic stream tail
+            // Champagne Gold kinetic stream ribbon
             drawRoundRect(
-                brush = Brush.horizontalGradient(listOf(Color(0xFF38BDF8), ElectricTeal)),
+                brush = Brush.horizontalGradient(listOf(Color(0xFFC89B54), ChampagneGold)),
                 topLeft = Offset(w * 0.04f, h * 0.72f),
                 size = Size(w * 0.56f, h * 0.20f),
                 cornerRadius = CornerRadius(h * 0.10f, h * 0.10f)
             )
 
-            // Sculpted Cinema Vermilion Play Prism
+            // Luminous Ivory sculpted Play Prism
             val playPath = Path().apply {
                 moveTo(w * 0.18f, h * 0.10f)
                 lineTo(w * 0.94f, h * 0.48f)
@@ -70,22 +68,10 @@ fun VeloxLogoMark(
             drawPath(
                 path = playPath,
                 brush = Brush.linearGradient(
-                    colors = listOf(VermilionPrimary, VermilionGlow),
+                    colors = listOf(LuminousIvory, Color(0xFFD5DAE6)),
                     start = Offset(0f, 0f),
                     end = Offset(w, h)
                 )
-            )
-
-            // Top specular highlight facet
-            val highlightPath = Path().apply {
-                moveTo(w * 0.22f, h * 0.16f)
-                lineTo(w * 0.84f, h * 0.48f)
-                lineTo(w * 0.22f, h * 0.48f)
-                close()
-            }
-            drawPath(
-                path = highlightPath,
-                color = Color.White.copy(alpha = 0.20f)
             )
         }
     }

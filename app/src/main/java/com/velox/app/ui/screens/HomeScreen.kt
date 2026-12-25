@@ -67,9 +67,12 @@ import com.velox.app.download.ActiveTransferSummary
 import com.velox.app.ui.components.DownloadCard
 import com.velox.app.ui.components.PosterArt
 import com.velox.app.ui.components.VeloxLogoMark
+import com.velox.app.ui.theme.ChampagneGold
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
@@ -150,199 +153,160 @@ fun HomeScreen(
         }
     }
 
-    Column(
+    val featuredItem = remember(continueWatching, downloads) {
+        continueWatching.firstOrNull() ?: downloads.firstOrNull { !it.posterUri.isNullOrBlank() } ?: downloads.firstOrNull()
+    }
+    val showHeroHeader = filter == LibraryFilter.ALL && featuredItem != null
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianVoid)
-            .statusBarsPadding()
     ) {
-        // Branded Editorial Top Bar with Velox Logo Emblem
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 18.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f)
+        if (downloads.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
             ) {
-                VeloxLogoMark(size = 32.dp)
-                Text(
-                    text = "Velox",
-                    color = TextPrimary,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.6).sp
+                HomeTopBar(
+                    onOpenLocalVideoClick = onOpenLocalVideoClick,
+                    onOpenSettingsClick = onOpenSettingsClick,
+                    onAddLinkClick = onAddLinkClick,
+                    frostedOverlay = false
+                )
+                EmptyLibraryState(
+                    onAddLinkClick = onAddLinkClick,
+                    onOpenLocalVideoClick = onOpenLocalVideoClick
                 )
             }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 36.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(ObsidianCard)
-                        .border(1.dp, ObsidianBorderSubtle, CircleShape)
-                        .clickable(onClick = onOpenLocalVideoClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Rounded.FolderOpen,
-                        contentDescription = "Open Local Video",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(ObsidianCard)
-                        .border(1.dp, ObsidianBorderSubtle, CircleShape)
-                        .clickable(onClick = onOpenSettingsClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Rounded.Settings,
-                        contentDescription = "Settings",
-                        tint = TextSecondary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(VermilionPrimary)
-                        .clickable(onClick = onAddLinkClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Rounded.Add,
-                        contentDescription = "Add Link",
-                        tint = Color.White,
-                        modifier = Modifier.size(21.dp)
-                    )
-                }
-            }
-        }
-
-        // Sleek Segmented Filter Pill Strip
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(LibraryFilter.entries) { tab ->
-                val selected = filter == tab
-                val count = when (tab) {
-                    LibraryFilter.ALL -> downloads.size
-                    LibraryFilter.MOVIES -> movies.size
-                    LibraryFilter.TV_SHOWS -> groupedTvShows.size
-                    LibraryFilter.ACTIVE -> active.size
-                }
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (selected) ObsidianCardElevated else ObsidianCard)
-                        .border(
-                            1.dp,
-                            if (selected) VermilionPrimary.copy(alpha = 0.45f) else ObsidianBorderSubtle,
-                            RoundedCornerShape(50)
+                // 0. Full-Bleed Apple TV+ / Infuse Featured Cinema Hero (on All tab) OR standard top bar
+                if (showHeroHeader && featuredItem != null) {
+                    item(key = "featured_hero") {
+                        FeaturedCinemaHero(
+                            item = featuredItem,
+                            onWatchClick = { onWatchDownload(featuredItem) },
+                            onOpenDetail = { onOpenDetail(featuredItem) },
+                            onOpenLocalVideoClick = onOpenLocalVideoClick,
+                            onOpenSettingsClick = onOpenSettingsClick,
+                            onAddLinkClick = onAddLinkClick
                         )
-                        .clickable { filter = tab }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = tab.label,
-                        color = if (selected) TextPrimary else TextSecondary,
-                        fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                    )
-                    if (count > 0 && tab != LibraryFilter.ALL) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (selected) VermilionPrimary else Color.White.copy(alpha = 0.08f))
-                                .padding(horizontal = 6.dp, vertical = 1.dp)
-                        ) {
-                            Text(
-                                text = "$count",
-                                color = if (selected) Color.White else TextMuted,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                    }
+                } else {
+                    item(key = "standard_top_bar") {
+                        Box(modifier = Modifier.statusBarsPadding()) {
+                            HomeTopBar(
+                                onOpenLocalVideoClick = onOpenLocalVideoClick,
+                                onOpenSettingsClick = onOpenSettingsClick,
+                                onAddLinkClick = onAddLinkClick,
+                                frostedOverlay = false
                             )
                         }
                     }
                 }
-            }
-        }
 
-        Spacer(Modifier.height(6.dp))
-
-        // Subtle Live Throughput Strip when downloading
-        if (summary.activeCount > 0) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(ObsidianCard.copy(alpha = 0.6f))
-                    .padding(horizontal = 20.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
+                // Segmented Luminous Ivory Pill Filter Strip
+                item(key = "filter_strip") {
+                    LazyRow(
                         modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(ElectricTeal)
-                    )
-                    Text(
-                        text = "${FormatUtils.formatSpeed(summary.totalSpeedBytesPerSec)}  ·  ${summary.activeCount} downloading",
-                        color = TextPrimary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                            .fillMaxWidth()
+                            .padding(top = 6.dp, bottom = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(LibraryFilter.entries) { tab ->
+                            val selected = filter == tab
+                            val count = when (tab) {
+                                LibraryFilter.ALL -> downloads.size
+                                LibraryFilter.MOVIES -> movies.size
+                                LibraryFilter.TV_SHOWS -> groupedTvShows.size
+                                LibraryFilter.ACTIVE -> active.size
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(if (selected) LuminousIvory else ObsidianCard)
+                                    .border(
+                                        1.dp,
+                                        if (selected) LuminousIvory else ObsidianBorderSubtle,
+                                        RoundedCornerShape(50)
+                                    )
+                                    .clickable { filter = tab }
+                                    .padding(horizontal = 15.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = tab.label,
+                                    color = if (selected) InkOnPrimary else TextSecondary,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                )
+                                if (count > 0 && tab != LibraryFilter.ALL) {
+                                    Text(
+                                        text = "$count",
+                                        color = if (selected) InkOnPrimary.copy(alpha = 0.65f) else TextMuted,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(ObsidianCardElevated)
-                        .clickable(onClick = onPauseAllClick)
-                        .padding(horizontal = 12.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(Icons.Rounded.Pause, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                    Text("Pause all", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                }
-            }
-            HorizontalDivider(color = ObsidianBorderSubtle, thickness = 1.dp)
-        }
+                // Live Throughput Banner when actively downloading
+                if (summary.activeCount > 0) {
+                    item(key = "throughput_strip") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(ObsidianCard)
+                                .border(1.dp, ElectricTeal.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(ElectricTeal)
+                                )
+                                Text(
+                                    text = "${FormatUtils.formatSpeed(summary.totalSpeedBytesPerSec)}  ·  ${summary.activeCount} active",
+                                    color = TextPrimary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
 
-        if (downloads.isEmpty()) {
-            EmptyLibraryState(
-                onAddLinkClick = onAddLinkClick,
-                onOpenLocalVideoClick = onOpenLocalVideoClick
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(ObsidianCardElevated)
+                                    .clickable(onClick = onPauseAllClick)
+                                    .padding(horizontal = 11.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Rounded.Pause, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(13.dp))
+                                Text("Pause all", color = TextSecondary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
                 // 1. Continue Watching Carousel at Top (when on All tab)
                 if (filter == LibraryFilter.ALL && continueWatching.isNotEmpty()) {
                     item {
@@ -541,6 +505,271 @@ fun HomeScreen(
                 }
             }
         }
+        // Soft top status-bar gradient scrim so scrolled content never hard-clips into the status bar
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(44.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(ObsidianVoid.copy(alpha = 0.85f), Color.Transparent)
+                    )
+                )
+        )
+    }
+}
+
+@Composable
+private fun HomeTopBar(
+    onOpenLocalVideoClick: () -> Unit,
+    onOpenSettingsClick: () -> Unit,
+    onAddLinkClick: () -> Unit,
+    frostedOverlay: Boolean
+) {
+    val pillBg = if (frostedOverlay) Color.Black.copy(alpha = 0.48f) else ObsidianCard
+    val pillBorder = if (frostedOverlay) Color.White.copy(alpha = 0.16f) else ObsidianBorderSubtle
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 18.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            VeloxLogoMark(size = 32.dp)
+            Text(
+                text = "Velox",
+                color = LuminousIvory,
+                fontSize = 23.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.6).sp
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(pillBg)
+                    .border(1.dp, pillBorder, CircleShape)
+                    .clickable(onClick = onOpenLocalVideoClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Rounded.FolderOpen,
+                    contentDescription = "Local Library",
+                    tint = LuminousIvory.copy(alpha = 0.9f),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(pillBg)
+                    .border(1.dp, pillBorder, CircleShape)
+                    .clickable(onClick = onOpenSettingsClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Rounded.Settings,
+                    contentDescription = "Settings",
+                    tint = LuminousIvory.copy(alpha = 0.9f),
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(pillBg)
+                    .border(1.dp, ChampagneGold.copy(alpha = 0.55f), CircleShape)
+                    .clickable(onClick = onAddLinkClick),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Rounded.Add,
+                    contentDescription = "Add Link",
+                    tint = ChampagneGold,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeaturedCinemaHero(
+    item: DownloadEntity,
+    onWatchClick: () -> Unit,
+    onOpenDetail: () -> Unit,
+    onOpenLocalVideoClick: () -> Unit,
+    onOpenSettingsClick: () -> Unit,
+    onAddLinkClick: () -> Unit
+) {
+    val parsed = remember(item.fileName) { MediaFilenameParser.parse(item.fileName) }
+    val title = item.displayTitle.ifBlank { parsed.cleanTitle.ifBlank { item.fileName } }
+    val year = item.year.ifBlank { parsed.year ?: "" }
+    val seasonEpTag = when {
+        item.seasonNumber != null && item.episodeNumber != null ->
+            "S${item.seasonNumber.toString().padStart(2, '0')}E${item.episodeNumber.toString().padStart(2, '0')}"
+        else -> parsed.seasonEpisodeTag
+    }
+    val hasProgress = item.lastPositionMs > 3000L
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(410.dp)
+            .clickable(onClick = onOpenDetail)
+    ) {
+        PosterArt(
+            posterUri = item.posterUri,
+            title = title,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to ObsidianVoid.copy(alpha = 0.72f),
+                            0.22f to Color.Transparent,
+                            0.40f to ObsidianVoid.copy(alpha = 0.55f),
+                            0.64f to ObsidianVoid.copy(alpha = 0.90f),
+                            0.84f to ObsidianVoid.copy(alpha = 0.98f),
+                            1.0f to ObsidianVoid
+                        )
+                    )
+                )
+        )
+
+        // Floating Translucent Brand Header over Hero Poster
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+        ) {
+            HomeTopBar(
+                onOpenLocalVideoClick = onOpenLocalVideoClick,
+                onOpenSettingsClick = onOpenSettingsClick,
+                onAddLinkClick = onAddLinkClick,
+                frostedOverlay = true
+            )
+        }
+
+        // Editorial Bottom Hero Overlay + Dual Cinema Pills
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp)
+        ) {
+            val eyebrow = listOfNotNull(
+                if (hasProgress) "CONTINUE WATCHING" else "FEATURED IN LIBRARY",
+                seasonEpTag
+            ).joinToString("  ·  ")
+            Text(
+                text = eyebrow,
+                color = ChampagneGold,
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            )
+
+            Spacer(Modifier.height(5.dp))
+
+            Text(
+                text = title,
+                color = LuminousIvory,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.7).sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 33.sp
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            val metaLine = buildList {
+                if (year.isNotBlank()) add(year)
+                if (item.rating.isNotBlank()) add("★ ${item.rating}")
+                if (item.genres.isNotBlank()) add(item.genres)
+                parsed.qualityBadges.take(2).forEach { add(it) }
+            }.joinToString("  ·  ")
+            if (metaLine.isNotBlank()) {
+                Text(
+                    text = metaLine,
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Primary Luminous Ivory Pill (Apple TV+ / Netflix signature look!)
+                Row(
+                    modifier = Modifier
+                        .weight(1.25f)
+                        .height(46.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(LuminousIvory)
+                        .clickable(onClick = onWatchClick),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = InkOnPrimary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = if (hasProgress) "Resume" else "Play",
+                        color = InkOnPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                // Secondary Smoked Glass Details Pill
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(46.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.13f))
+                        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
+                        .clickable(onClick = onOpenDetail),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = LuminousIvory, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Details",
+                        color = LuminousIvory,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -592,8 +821,8 @@ private fun ContinueWatchingCard(
         else -> parsed.seasonEpisodeTag
     }
     val watchedFrac = if (item.durationMs > 0L) {
-        (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0f, 1f)
-    } else 0.05f
+        (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0.06f, 1f)
+    } else 0.08f
 
     // True 2:3 Portrait Cinema Poster Card so movie & show posters display uncropped!
     Box {
@@ -651,7 +880,7 @@ private fun ContinueWatchingCard(
                 ) {
                     Text(
                         text = seasonEpTag,
-                        color = ElectricTeal,
+                        color = ChampagneGold,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.4.sp
@@ -699,7 +928,7 @@ private fun ContinueWatchingCard(
                     modifier = Modifier
                         .fillMaxWidth(watchedFrac)
                         .fillMaxHeight()
-                        .background(VermilionPrimary)
+                        .background(LuminousIvory)
                 )
             }
         }
@@ -981,7 +1210,7 @@ private fun CinemaPosterCard(
                         modifier = Modifier
                             .fillMaxWidth(watchedFrac)
                             .fillMaxHeight()
-                            .background(VermilionPrimary)
+                            .background(LuminousIvory)
                     )
                 }
             }
@@ -1047,11 +1276,11 @@ private fun EmptyLibraryState(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(VermilionPrimary)
+                    .background(LuminousIvory)
                     .clickable(onClick = onAddLinkClick)
                     .padding(horizontal = 22.dp, vertical = 12.dp)
             ) {
-                Text("Add Link", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Add Link", color = InkOnPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             Box(
                 modifier = Modifier

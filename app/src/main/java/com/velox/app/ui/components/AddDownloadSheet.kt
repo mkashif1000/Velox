@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Download
@@ -59,7 +61,10 @@ import com.velox.app.data.MediaMetadataResult
 import com.velox.app.data.MetadataSearchService
 import com.velox.app.download.DownloadManagerEngine
 import com.velox.app.util.MediaFilenameParser
+import com.velox.app.ui.theme.ChampagneGold
 import com.velox.app.ui.theme.ElectricTeal
+import com.velox.app.ui.theme.InkOnPrimary
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -172,7 +177,7 @@ fun AddDownloadSheet(
     }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = VermilionPrimary,
+        focusedBorderColor = ChampagneGold,
         unfocusedBorderColor = ObsidianBorder,
         focusedContainerColor = ObsidianCard,
         unfocusedContainerColor = ObsidianCard,
@@ -191,24 +196,50 @@ fun AddDownloadSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
-            Text(
-                text = if (episodePreset != null) "Add Link · ${episodePreset.episodeTag}" else "Add Video Link",
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-            Text(
-                text = if (episodePreset != null) "Paste link for ${episodePreset.showTitle} (${episodePreset.episodeTag})"
-                else "Paste a direct link or send from Firefox",
-                fontSize = 12.sp,
-                color = TextMuted
-            )
+            // Sticky Standardized Sheet Header with Close (×) button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(
+                        text = if (episodePreset != null) "Add Link · ${episodePreset.episodeTag}" else "Add Video Link",
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (episodePreset != null) "Paste link for ${episodePreset.showTitle} (${episodePreset.episodeTag})"
+                        else "Paste a direct link or send from Firefox",
+                        fontSize = 12.sp,
+                        color = TextMuted
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(ObsidianCard)
+                        .border(1.dp, ObsidianBorder, CircleShape)
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = TextSecondary, modifier = Modifier.size(17.dp))
+                }
+            }
 
             Spacer(Modifier.height(16.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
 
             Text(
                 text = "VIDEO URL",
@@ -237,7 +268,7 @@ fun AddDownloadSheet(
                         Icon(
                             Icons.Rounded.ContentPaste,
                             contentDescription = "Paste",
-                            tint = ElectricTeal
+                            tint = ChampagneGold
                         )
                     }
                 },
@@ -329,7 +360,7 @@ fun AddDownloadSheet(
                             Text(meta.cast, color = TextSecondary, fontSize = 11.sp, maxLines = 1)
                         }
                     }
-                    Text("Change", color = VermilionPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Change", color = ChampagneGold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 Row(
@@ -341,7 +372,7 @@ fun AddDownloadSheet(
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, tint = VermilionPrimary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Search, contentDescription = null, tint = ChampagneGold, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -389,8 +420,8 @@ fun AddDownloadSheet(
                     checked = sequentialMode,
                     onCheckedChange = { sequentialMode = it },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = ElectricTeal,
+                        checkedThumbColor = InkOnPrimary,
+                        checkedTrackColor = ChampagneGold,
                         uncheckedThumbColor = TextSecondary,
                         uncheckedTrackColor = ObsidianCardElevated
                     )
@@ -465,12 +496,17 @@ fun AddDownloadSheet(
                 }
             }
 
-            // Primary CTA: Download & Watch Immediately
+            // Primary CTA: Download & Watch Immediately (Luminous Ivory — keeps clear hierarchy even when disabled!)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (isValid) VermilionPrimary else VermilionPrimary.copy(alpha = 0.35f))
+                    .background(if (isValid) LuminousIvory else LuminousIvory.copy(alpha = 0.14f))
+                    .border(
+                        1.dp,
+                        if (isValid) LuminousIvory else LuminousIvory.copy(alpha = 0.22f),
+                        RoundedCornerShape(14.dp)
+                    )
                     .clickable(enabled = isValid) {
                         onSubmit(
                             url.trim(),
@@ -485,9 +521,19 @@ fun AddDownloadSheet(
                 contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        tint = if (isValid) InkOnPrimary else LuminousIvory.copy(alpha = 0.65f),
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(Modifier.width(6.dp))
-                    Text("Download & Watch", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Download & Watch",
+                        color = if (isValid) InkOnPrimary else LuminousIvory.copy(alpha = 0.65f),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
 
@@ -567,6 +613,7 @@ fun AddDownloadSheet(
                         )
                     }
                 }
+            }
             }
         }
     }

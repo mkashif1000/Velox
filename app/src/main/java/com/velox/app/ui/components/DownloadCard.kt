@@ -37,9 +37,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.velox.app.data.DownloadEntity
 import com.velox.app.data.DownloadStatus
+import com.velox.app.ui.theme.ChampagneGold
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
+import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
@@ -143,15 +145,15 @@ fun DownloadCard(
                 val posterBadge = badgeOverride ?: seasonEpTag ?: ext
                 Text(
                     text = posterBadge,
-                    color = if (badgeOverride != null || seasonEpTag != null) ElectricTeal else Color.White.copy(alpha = 0.92f),
+                    color = ChampagneGold,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.4.sp,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(6.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.Black.copy(alpha = 0.72f))
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color.Black.copy(alpha = 0.78f))
                         .padding(horizontal = 5.dp, vertical = 2.dp)
                 )
             }
@@ -241,33 +243,32 @@ fun DownloadCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                // Slim Dual-Layer Progress Bar (hidden when SAVED with 0% progress for a cleaner card!)
+                // Clean Single-Semantic Progress Bar (Arctic Blue = download progress; Luminous Ivory = watch progress once offline)
                 if (status != DownloadStatus.SAVED || watchedFraction > 0f) {
                     Spacer(Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(3.5.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.09f))
-                    ) {
-                        if (item.progressFraction > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(item.progressFraction)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (isFailed) ErrorCrimson else ElectricTeal)
-                            )
-                        }
-                        if (watchedFraction > 0f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth(watchedFraction)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(50))
-                                    .background(VermilionPrimary)
-                            )
+                    val barFrac = if (isCompleted) watchedFraction else item.progressFraction
+                    val barColor = when {
+                        isFailed -> ErrorCrimson
+                        isCompleted -> LuminousIvory
+                        else -> ElectricTeal
+                    }
+                    if (barFrac > 0f || !isCompleted) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(3.5.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(Color.White.copy(alpha = 0.09f))
+                        ) {
+                            if (barFrac > 0f) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(barFrac.coerceIn(0.03f, 1f))
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(50))
+                                        .background(barColor)
+                                )
+                            }
                         }
                     }
                 }
@@ -339,9 +340,10 @@ fun DownloadCard(
                         } else if (!isCompleted) {
                             Box(
                                 modifier = Modifier
-                                    .size(30.dp)
+                                    .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(ObsidianCardElevated)
+                                    .background(if (isFailed) ErrorCrimson.copy(alpha = 0.14f) else ElectricTeal.copy(alpha = 0.16f))
+                                    .border(1.dp, if (isFailed) ErrorCrimson.copy(alpha = 0.35f) else ElectricTeal.copy(alpha = 0.35f), CircleShape)
                                     .clickable(onClick = onTogglePauseResume),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -352,7 +354,7 @@ fun DownloadCard(
                                         else -> Icons.Rounded.Download
                                     },
                                     contentDescription = "Pause/Resume",
-                                    tint = if (isFailed) ErrorCrimson else TextPrimary,
+                                    tint = if (isFailed) ErrorCrimson else ElectricTeal,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -362,14 +364,14 @@ fun DownloadCard(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                                .background(ObsidianCardElevated)
+                                .background(Color.White.copy(alpha = 0.04f))
                                 .clickable(onClick = onDeleteClick),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Rounded.DeleteOutline,
                                 contentDescription = "Delete",
-                                tint = TextSecondary,
+                                tint = TextMuted,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
