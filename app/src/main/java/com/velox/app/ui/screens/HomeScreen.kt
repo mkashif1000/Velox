@@ -158,64 +158,36 @@ fun HomeScreen(
     }
     val showHeroHeader = filter == LibraryFilter.ALL && featuredItem != null
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianVoid)
+            .statusBarsPadding()
     ) {
+        // Pinned Clean Branded Top Bar (never collides with status bar when scrolling!)
+        HomeTopBar(
+            onOpenLocalVideoClick = onOpenLocalVideoClick,
+            onOpenSettingsClick = onOpenSettingsClick,
+            onAddLinkClick = onAddLinkClick,
+            frostedOverlay = false
+        )
+
         if (downloads.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-            ) {
-                HomeTopBar(
-                    onOpenLocalVideoClick = onOpenLocalVideoClick,
-                    onOpenSettingsClick = onOpenSettingsClick,
-                    onAddLinkClick = onAddLinkClick,
-                    frostedOverlay = false
-                )
-                EmptyLibraryState(
-                    onAddLinkClick = onAddLinkClick,
-                    onOpenLocalVideoClick = onOpenLocalVideoClick
-                )
-            }
+            EmptyLibraryState(
+                onAddLinkClick = onAddLinkClick,
+                onOpenLocalVideoClick = onOpenLocalVideoClick
+            )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 36.dp)
             ) {
-                // 0. Full-Bleed Apple TV+ / Infuse Featured Cinema Hero (on All tab) OR standard top bar
-                if (showHeroHeader && featuredItem != null) {
-                    item(key = "featured_hero") {
-                        FeaturedCinemaHero(
-                            item = featuredItem,
-                            onWatchClick = { onWatchDownload(featuredItem) },
-                            onOpenDetail = { onOpenDetail(featuredItem) },
-                            onOpenLocalVideoClick = onOpenLocalVideoClick,
-                            onOpenSettingsClick = onOpenSettingsClick,
-                            onAddLinkClick = onAddLinkClick
-                        )
-                    }
-                } else {
-                    item(key = "standard_top_bar") {
-                        Box(modifier = Modifier.statusBarsPadding()) {
-                            HomeTopBar(
-                                onOpenLocalVideoClick = onOpenLocalVideoClick,
-                                onOpenSettingsClick = onOpenSettingsClick,
-                                onAddLinkClick = onAddLinkClick,
-                                frostedOverlay = false
-                            )
-                        }
-                    }
-                }
-
-                // Segmented Luminous Ivory Pill Filter Strip
+                // Segmented Warm Ivory Pill Filter Strip
                 item(key = "filter_strip") {
                     LazyRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 6.dp, bottom = 6.dp),
+                            .padding(top = 2.dp, bottom = 10.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -257,6 +229,18 @@ fun HomeScreen(
                                 }
                             }
                         }
+                    }
+                }
+
+                // 0b. Netflix-Style Framed Cinema Poster Billboard (uncropped artwork, zero text collision!)
+                if (showHeroHeader) {
+                    val hero = featuredItem!!
+                    item(key = "featured_hero") {
+                        FeaturedCinemaHero(
+                            item = hero,
+                            onWatchClick = { onWatchDownload(hero) },
+                            onOpenDetail = { onOpenDetail(hero) }
+                        )
                     }
                 }
 
@@ -307,7 +291,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                // 1. Continue Watching Carousel at Top (when on All tab)
+                // 1. Continue Watching Carousel (ALWAYS shown when you have in-progress titles, with press-and-hold quick actions!)
                 if (filter == LibraryFilter.ALL && continueWatching.isNotEmpty()) {
                     item {
                         SectionHeader("Continue Watching", continueWatching.size)
@@ -505,18 +489,6 @@ fun HomeScreen(
                 }
             }
         }
-        // Soft top status-bar gradient scrim so scrolled content never hard-clips into the status bar
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .height(44.dp)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(ObsidianVoid.copy(alpha = 0.85f), Color.Transparent)
-                    )
-                )
-        )
     }
 }
 
@@ -613,10 +585,7 @@ private fun HomeTopBar(
 private fun FeaturedCinemaHero(
     item: DownloadEntity,
     onWatchClick: () -> Unit,
-    onOpenDetail: () -> Unit,
-    onOpenLocalVideoClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
-    onAddLinkClick: () -> Unit
+    onOpenDetail: () -> Unit
 ) {
     val parsed = remember(item.fileName) { MediaFilenameParser.parse(item.fileName) }
     val title = item.displayTitle.ifBlank { parsed.cleanTitle.ifBlank { item.fileName } }
@@ -628,10 +597,14 @@ private fun FeaturedCinemaHero(
     }
     val hasProgress = item.lastPositionMs > 3000L
 
+    // Iconic Netflix-style Framed Cinema Billboard Card (shows full uncropped poster, zero text clash!)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(410.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .height(448.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
             .clickable(onClick = onOpenDetail)
     ) {
         PosterArt(
@@ -645,40 +618,26 @@ private fun FeaturedCinemaHero(
                 .background(
                     Brush.verticalGradient(
                         colorStops = arrayOf(
-                            0.0f to ObsidianVoid.copy(alpha = 0.72f),
-                            0.22f to Color.Transparent,
-                            0.40f to ObsidianVoid.copy(alpha = 0.55f),
-                            0.64f to ObsidianVoid.copy(alpha = 0.90f),
-                            0.84f to ObsidianVoid.copy(alpha = 0.98f),
+                            0.0f to Color.Transparent,
+                            0.36f to Color.Transparent,
+                            0.54f to ObsidianVoid.copy(alpha = 0.88f),
+                            0.72f to ObsidianVoid.copy(alpha = 0.98f),
                             1.0f to ObsidianVoid
                         )
                     )
                 )
         )
 
-        // Floating Translucent Brand Header over Hero Poster
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-        ) {
-            HomeTopBar(
-                onOpenLocalVideoClick = onOpenLocalVideoClick,
-                onOpenSettingsClick = onOpenSettingsClick,
-                onAddLinkClick = onAddLinkClick,
-                frostedOverlay = true
-            )
-        }
-
-        // Editorial Bottom Hero Overlay + Dual Cinema Pills
+        // Centered Editorial Bottom Lockup + Netflix Play / Details Buttons
         Column(
             modifier = Modifier
-                .align(Alignment.BottomStart)
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val eyebrow = listOfNotNull(
-                if (hasProgress) "CONTINUE WATCHING" else "FEATURED IN LIBRARY",
+                if (hasProgress) "CONTINUE WATCHING" else "FEATURED",
                 seasonEpTag
             ).joinToString("  ·  ")
             Text(
@@ -686,23 +645,24 @@ private fun FeaturedCinemaHero(
                 color = ChampagneGold,
                 fontSize = 10.5.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp
+                letterSpacing = 1.6.sp
             )
 
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(4.dp))
 
             Text(
                 text = title,
                 color = LuminousIvory,
-                fontSize = 30.sp,
+                fontSize = 27.sp,
                 fontWeight = FontWeight.Black,
-                letterSpacing = (-0.7).sp,
+                letterSpacing = (-0.6).sp,
+                textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                lineHeight = 33.sp
+                lineHeight = 30.sp
             )
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(5.dp))
 
             val metaLine = buildList {
                 if (year.isNotBlank()) add(year)
@@ -715,9 +675,43 @@ private fun FeaturedCinemaHero(
                     text = metaLine,
                     color = TextSecondary,
                     fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+            }
+
+            if (hasProgress && item.durationMs > 0L) {
+                Spacer(Modifier.height(10.dp))
+                val heroFrac = (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0.04f, 1f)
+                val remaining = (item.durationMs - item.lastPositionMs).coerceAtLeast(0L)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.18f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(heroFrac)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(ChampagneGold)
+                        )
+                    }
+                    Text(
+                        text = "${FormatUtils.formatDuration(remaining)} left",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -726,12 +720,12 @@ private fun FeaturedCinemaHero(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Primary Luminous Ivory Pill (Apple TV+ / Netflix signature look!)
+                // Primary Pure White Play Pill (Netflix Signature!)
                 Row(
                     modifier = Modifier
-                        .weight(1.25f)
-                        .height(46.dp)
-                        .clip(RoundedCornerShape(50))
+                        .weight(1.2f)
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .background(LuminousIvory)
                         .clickable(onClick = onWatchClick),
                     verticalAlignment = Alignment.CenterVertically,
@@ -747,14 +741,14 @@ private fun FeaturedCinemaHero(
                     )
                 }
 
-                // Secondary Smoked Glass Details Pill
+                // Secondary Dark Charcoal Details Pill
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .height(46.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.13f))
-                        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(50))
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(10.dp))
                         .clickable(onClick = onOpenDetail),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -824,132 +818,141 @@ private fun ContinueWatchingCard(
         (item.lastPositionMs.toFloat() / item.durationMs.toFloat()).coerceIn(0.06f, 1f)
     } else 0.08f
 
-    // True 2:3 Portrait Cinema Poster Card so movie & show posters display uncropped!
+    val remaining = (item.durationMs - item.lastPositionMs).coerceAtLeast(0L)
+    val sub = if (item.durationMs > 0L) "${FormatUtils.formatDuration(remaining)} left"
+    else "Resume ${FormatUtils.formatDuration(item.lastPositionMs)}"
+
+    // Sleek Wide Horizontal Continue Watching Cinema Card (zero empty void, crisp progress bar, press-and-hold menu!)
     Box {
-        Column(
+        Row(
             modifier = Modifier
-                .width(136.dp)
+                .width(272.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(ObsidianCard)
+                .border(1.dp, ObsidianBorderSubtle, RoundedCornerShape(16.dp))
                 .combinedClickable(
-                    onClick = onOpenDetail,
+                    onClick = onWatchClick,
                     onLongClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         showContextMenu = true
                     }
                 )
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            // Crisp 2:3 Poster Thumbnail with subtle Play indicator
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
-                    .combinedClickable(
-                        onClick = onWatchClick,
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            showContextMenu = true
-                        }
-                    ),
+                    .width(56.dp)
+                    .height(84.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-            PosterArt(
-                posterUri = item.posterUri,
-                title = title,
-                modifier = Modifier.fillMaxSize()
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.Black.copy(alpha = 0.20f), Color.Transparent, Color.Black.copy(alpha = 0.72f))
-                        )
-                    )
-            )
-            // TV Show Episode Badge (e.g. S01E01)
-            if (seasonEpTag != null) {
+                PosterArt(
+                    posterUri = item.posterUri,
+                    title = title,
+                    modifier = Modifier.fillMaxSize()
+                )
                 Box(
                     modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .height(24.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .padding(horizontal = 7.dp),
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.25f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.68f))
+                        .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = seasonEpTag,
-                        color = ChampagneGold,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.4.sp
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Resume", tint = LuminousIvory, modifier = Modifier.size(16.dp))
+                }
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    if (seasonEpTag != null) {
+                        Text(
+                            text = seasonEpTag,
+                            color = ChampagneGold,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp
+                        )
+                    } else {
+                        Text(
+                            text = "MOVIE",
+                            color = ChampagneGold,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.06f))
+                            .clickable(onClick = onDismissClick),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = "Remove from Continue Watching",
+                            tint = TextMuted,
+                            modifier = Modifier.size(12.dp)
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(3.dp))
+
+                Text(
+                    text = title,
+                    color = TextPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(Modifier.height(2.dp))
+
+                Text(
+                    text = sub,
+                    color = TextMuted,
+                    fontSize = 11.sp,
+                    maxLines = 1
+                )
+
+                Spacer(Modifier.height(10.dp))
+
+                // Crisp Amber-Gold Watch Progress Track
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.5.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.10f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(watchedFrac)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(50))
+                            .background(ChampagneGold)
                     )
                 }
             }
-            // Subtle Remove from Continue Watching (×) button in top-right (aligned with S01E01 badge!)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.72f))
-                    .clickable(onClick = onDismissClick),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = "Remove from Continue Watching",
-                    tint = Color.White.copy(alpha = 0.9f),
-                    modifier = Modifier.size(13.dp)
-                )
-            }
-            // Centered Translucent Play Circle
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.62f))
-                    .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Resume", tint = Color.White, modifier = Modifier.size(24.dp))
-            }
-            // Watch progress bar along bottom edge of poster
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .height(4.dp)
-                    .background(Color.White.copy(alpha = 0.25f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(watchedFrac)
-                        .fillMaxHeight()
-                        .background(LuminousIvory)
-                )
-            }
-        }
-        Spacer(Modifier.height(7.dp))
-        Text(
-            text = title,
-            color = TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        val remaining = (item.durationMs - item.lastPositionMs).coerceAtLeast(0L)
-        val sub = if (item.durationMs > 0L) "${FormatUtils.formatDuration(remaining)} left"
-        else "Resume ${FormatUtils.formatDuration(item.lastPositionMs)}"
-        Text(
-            text = sub,
-            color = TextMuted,
-            fontSize = 11.sp,
-            maxLines = 1
-        )
         }
 
         DropdownMenu(

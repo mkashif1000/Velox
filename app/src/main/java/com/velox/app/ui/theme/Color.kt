@@ -2,37 +2,35 @@ package com.velox.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// v2.0 "Midnight Velvet & Luminous Ivory" — Flagship Apple TV+ / Infuse / MUBI Cinema Palette
-val ObsidianVoid = Color(0xFF07080B)         // True OLED Midnight Velvet Ink
-val ObsidianSurface = Color(0xFF0E1016)      // Smoked Glass Sheet Surface
-val ObsidianCard = Color(0xFF151821)         // Elevated Slate-Ink Card
-val ObsidianCardElevated = Color(0xFF1E222E) // Interactive Elevated Pill
-val ObsidianBorder = Color(0x1AFFFFFF)       // 10% Crisp Glass Edge
-val ObsidianBorderSubtle = Color(0x0FFFFFFF) // 6% Whisper Divider
+// v3.0 "Noir Carbon & Warm Amber-Gold" — Zero-Blue Luxury Cinema Palette (Apple TV+ / MUBI / Leica)
+val ObsidianVoid = Color(0xFF090909)         // Pure Warm-Carbon OLED Black
+val ObsidianSurface = Color(0xFF121110)      // Matte Warm Charcoal Sheet
+val ObsidianCard = Color(0xFF1A1917)         // Tactile Warm Graphite Card
+val ObsidianCardElevated = Color(0xFF252320) // Elevated Warm Surface
+val ObsidianBorder = Color(0x1CFFFFFF)       // 11% Crisp Hairline Edge
+val ObsidianBorderSubtle = Color(0x0EFFFFFF) // 5.5% Whisper Divider
 
-// Primary Flagship CTA: Luminous Ivory (pure cinema white with dark ink — zero poster clash!)
-val LuminousIvory = Color(0xFFF6F7F9)
-val InkOnPrimary = Color(0xFF090A0E)
+// Primary Flagship CTA: Warm Museum Alabaster Ivory (18:1 contrast, zero poster clash)
+val LuminousIvory = Color(0xFFF7F4EE)
+val InkOnPrimary = Color(0xFF0A0A09)
 
-// Signature Brand Accent: Warm Champagne Gold (prestigious, harmonizes with every poster)
-val ChampagneGold = Color(0xFFE2BE7A)
-val ChampagneGoldDim = Color(0xFF241E14)
+// Single Unified Signature Brand Accent: Warm Cinema Amber-Gold (ZERO BLUE, ZERO HARSH RED)
+val ChampagneGold = Color(0xFFE5A93C)
+val ChampagneGoldDim = Color(0xFF261D0E)
 
-// Kept as semantic aliases for deep-ruby/rose accents where white text sits on top
-val VermilionPrimary = Color(0xFFE11D48)     // Refined Cinema Rose-Crimson (high contrast w/ white)
-val VermilionGlow = Color(0xFFFB7185)
-val VermilionContainer = Color(0xFF2A1219)
+val VermilionPrimary = Color(0xFFE5A93C)
+val VermilionGlow = Color(0xFFF3C363)
+val VermilionContainer = Color(0xFF261D0E)
 
-// Calm Arctic Sapphire for live download/buffer telemetry (refined, zero neon)
-val ElectricTeal = Color(0xFF60A5FA)         // Arctic Blue
-val ElectricTealDim = Color(0xFF131F33)
+val ElectricTeal = Color(0xFFE5A93C)
+val ElectricTealDim = Color(0xFF261D0E)
 
-val CinemaAmber = Color(0xFFE2BE7A)          // Champagne Gold
-val CinemaAmberDim = Color(0xFF241E14)
+val CinemaAmber = Color(0xFFE5A93C)
+val CinemaAmberDim = Color(0xFF261D0E)
 
-val ErrorCrimson = Color(0xFFFB7185)
-val ErrorCrimsonDim = Color(0xFF2B141A)
+val ErrorCrimson = Color(0xFFE5534B)         // Muted coral-red strictly for destructive actions
+val ErrorCrimsonDim = Color(0xFF2A1412)
 
-val TextPrimary = Color(0xFFF6F7F9)
-val TextSecondary = Color(0xFF9CA3B2)
-val TextMuted = Color(0xFF646B7A)
+val TextPrimary = Color(0xFFF7F4EE)          // Warm Crisp Ivory White
+val TextSecondary = Color(0xFFA39E95)        // Warm Stone Grey
+val TextMuted = Color(0xFF6B665E)            // Warm Ash Grey

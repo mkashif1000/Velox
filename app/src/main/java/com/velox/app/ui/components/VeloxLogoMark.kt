@@ -25,7 +25,7 @@ import com.velox.app.ui.theme.LuminousIvory
 import com.velox.app.ui.theme.ObsidianBorder
 
 /**
- * Flagship Velox v2.0 Brand Emblem — Midnight Velvet + Luminous Ivory Prism + Champagne Gold ribbon.
+ * Velox v3.0 Brand Emblem — Noir Carbon + Warm Alabaster Ivory Prism + Warm Amber-Gold Ribbon.
  */
 @Composable
 fun VeloxLogoMark(
@@ -39,7 +39,7 @@ fun VeloxLogoMark(
             .clip(RoundedCornerShape(corner))
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF1A1E2B), Color(0xFF0A0C12))
+                    listOf(Color(0xFF22201D), Color(0xFF0E0D0C))
                 )
             )
             .border(1.dp, ObsidianBorder, RoundedCornerShape(corner))
@@ -50,15 +50,15 @@ fun VeloxLogoMark(
             val w = this.size.width
             val h = this.size.height
 
-            // Champagne Gold kinetic stream ribbon
+            // Warm Amber-Gold kinetic stream ribbon
             drawRoundRect(
-                brush = Brush.horizontalGradient(listOf(Color(0xFFC89B54), ChampagneGold)),
+                brush = Brush.horizontalGradient(listOf(Color(0xFFC88A22), ChampagneGold)),
                 topLeft = Offset(w * 0.04f, h * 0.72f),
                 size = Size(w * 0.56f, h * 0.20f),
                 cornerRadius = CornerRadius(h * 0.10f, h * 0.10f)
             )
 
-            // Luminous Ivory sculpted Play Prism
+            // Warm Alabaster Ivory Play Prism
             val playPath = Path().apply {
                 moveTo(w * 0.18f, h * 0.10f)
                 lineTo(w * 0.94f, h * 0.48f)
@@ -68,7 +68,7 @@ fun VeloxLogoMark(
             drawPath(
                 path = playPath,
                 brush = Brush.linearGradient(
-                    colors = listOf(LuminousIvory, Color(0xFFD5DAE6)),
+                    colors = listOf(LuminousIvory, Color(0xFFE3DDD2)),
                     start = Offset(0f, 0f),
                     end = Offset(w, h)
                 )

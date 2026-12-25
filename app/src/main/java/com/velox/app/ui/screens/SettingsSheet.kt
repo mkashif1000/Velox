@@ -137,7 +137,7 @@ fun SettingsSheet(
             }
 
             Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = ObsidianBorderSubtle)
+            HorizontalDivider(color = ObsidianBorder)
 
             Column(
                 modifier = Modifier
@@ -245,7 +245,7 @@ fun SettingsSheet(
                         Text(
                             if (isUnrestrictedBackground) "Allowed — full speed with screen off"
                             else "Tap to prevent Android from throttling downloads",
-                            color = if (isUnrestrictedBackground) ElectricTeal else TextMuted,
+                            color = if (isUnrestrictedBackground) TextSecondary else TextMuted,
                             fontSize = 11.sp
                         )
                     }

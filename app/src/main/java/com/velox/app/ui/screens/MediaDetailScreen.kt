@@ -79,6 +79,7 @@ import com.velox.app.data.TvEpisodeMetadata
 import com.velox.app.ui.components.MetadataSearchSheet
 import com.velox.app.ui.components.PosterArt
 import com.velox.app.ui.theme.ChampagneGold
+import com.velox.app.ui.theme.ChampagneGoldDim
 import com.velox.app.ui.theme.CinemaAmber
 import com.velox.app.ui.theme.ElectricTeal
 import com.velox.app.ui.theme.ErrorCrimson
@@ -238,41 +239,49 @@ fun MediaDetailScreen(
         mergedEpisodes.filter { it.season == selectedSeason }
     }
 
-    LazyColumn(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianVoid)
-            .navigationBarsPadding(),
-        contentPadding = PaddingValues(bottom = 48.dp)
     ) {
-        // 1. Tall Full-Bleed Cinema Hero with Lush Vignette
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding(),
+            contentPadding = PaddingValues(bottom = 48.dp)
+        ) {
+        // 1. Flagship Centered Framed Poster Hero over Dimmed Atmospheric Backdrop (zero cropped eyeballs, zero text clash!)
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(430.dp)
             ) {
-                PosterArt(
-                    posterUri = item.posterUri,
-                    title = title,
-                    modifier = Modifier.fillMaxSize()
-                )
+                // Softly dimmed atmospheric backdrop behind the framed poster
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.0f to ObsidianVoid.copy(alpha = 0.68f),
-                                    0.22f to Color.Transparent,
-                                    0.38f to ObsidianVoid.copy(alpha = 0.52f),
-                                    0.60f to ObsidianVoid.copy(alpha = 0.88f),
-                                    0.80f to ObsidianVoid.copy(alpha = 0.98f),
-                                    1.0f to ObsidianVoid
+                        .fillMaxWidth()
+                        .height(340.dp)
+                ) {
+                    PosterArt(
+                        posterUri = item.posterUri,
+                        title = title,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0.0f to ObsidianVoid.copy(alpha = 0.78f),
+                                        0.45f to ObsidianVoid.copy(alpha = 0.86f),
+                                        0.85f to ObsidianVoid.copy(alpha = 0.98f),
+                                        1.0f to ObsidianVoid
+                                    )
                                 )
                             )
-                        )
-                )
+                    )
+                }
 
                 // Ultra-Clean Floating Top Bar: Identical frosted-dark Back & More (⋮) circles
                 Row(
@@ -382,14 +391,30 @@ fun MediaDetailScreen(
                     }
                 }
 
-                // Editorial Centered/Bottom Hero Info
+                // Centered Uncropped 2:3 Cinema Poster + Editorial Title Lockup (ZERO text overlap!)
                 Column(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 14.dp),
+                        .statusBarsPadding()
+                        .padding(top = 64.dp, start = 24.dp, end = 24.dp, bottom = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .width(156.dp)
+                            .height(234.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
+                    ) {
+                        PosterArt(
+                            posterUri = item.posterUri,
+                            title = title,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
                     val topTag = listOfNotNull(
                         if (isSeries) "TV SERIES" else "MOVIE",
                         parsed.seasonEpisodeTag
@@ -407,13 +432,13 @@ fun MediaDetailScreen(
                     Text(
                         text = title,
                         color = TextPrimary,
-                        fontSize = 30.sp,
+                        fontSize = 28.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.5).sp,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        lineHeight = 34.sp
+                        lineHeight = 32.sp
                     )
 
                     Spacer(Modifier.height(8.dp))
@@ -456,17 +481,17 @@ fun MediaDetailScreen(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(if (isPremium) Color(0xFF2B2214) else Color.White.copy(alpha = 0.08f))
+                                        .background(if (isPremium) ChampagneGoldDim else ObsidianCard)
                                         .border(
                                             1.dp,
-                                            if (isPremium) CinemaAmber.copy(alpha = 0.28f) else ObsidianBorderSubtle,
+                                            if (isPremium) ChampagneGold.copy(alpha = 0.35f) else ObsidianBorderSubtle,
                                             RoundedCornerShape(6.dp)
                                         )
                                         .padding(horizontal = 8.dp, vertical = 3.dp)
                                 ) {
                                     Text(
                                         text = badge,
-                                        color = if (isPremium) CinemaAmber else TextPrimary.copy(alpha = 0.88f),
+                                        color = if (isPremium) ChampagneGold else TextPrimary.copy(alpha = 0.88f),
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
                                         letterSpacing = 0.4.sp
@@ -756,6 +781,25 @@ fun MediaDetailScreen(
                 )
             }
         }
+        }
+
+        // Smooth top status-bar gradient scrim so scrolled episodes/synopsis never collide with status bar clock!
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to ObsidianVoid,
+                            0.65f to ObsidianVoid.copy(alpha = 0.90f),
+                            1.0f to Color.Transparent
+                        )
+                    )
+                )
+                .statusBarsPadding()
+                .height(18.dp)
+        )
     }
 
     if (showRematchSheet) {
