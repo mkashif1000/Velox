@@ -73,14 +73,6 @@ fun SettingsSheet(
     downloadPath: String,
     onDismiss: () -> Unit,
     onDecoderChange: (DecoderMode) -> Unit,
-    onSubSizeChange: (SubtitleSize) -> Unit,
-    onSubColorChange: (SubtitleColor) -> Unit,
-    onSubBgOpacityChange: (Int) -> Unit,
-    onSubBoldChange: (Boolean) -> Unit,
-    onSubOutlineChange: (SubtitleOutline) -> Unit,
-    onSubPositionChange: (SubtitlePosition) -> Unit,
-    onSubShadowChange: (Boolean) -> Unit,
-    onApplySubtitlePreset: (SubtitlePreset) -> Unit = {},
     onSeekSecChange: (Int) -> Unit,
     onDefaultSequentialChange: (Boolean) -> Unit,
     onConnectionCountChange: (Int) -> Unit,
@@ -118,7 +110,7 @@ fun SettingsSheet(
                         color = TextPrimary
                     )
                     Text(
-                        text = "Player, subtitles, downloads & metadata",
+                        text = "Playback, downloads, metadata & updates",
                         fontSize = 12.sp,
                         color = TextMuted
                     )
@@ -136,148 +128,6 @@ fun SettingsSheet(
             }
 
             Spacer(Modifier.height(20.dp))
-
-            // ==================== SUBTITLES SECTION ====================
-            SettingsSectionLabel("SUBTITLES")
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(ObsidianCard)
-                    .padding(16.dp)
-            ) {
-                // Live Cinema Subtitle Preview
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(86.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF191D28), Color(0xFF0E1017), Color(0xFF1E1926))
-                            )
-                        ),
-                    contentAlignment = Alignment.BottomCenter
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(bottom = 14.dp, start = 12.dp, end = 12.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color.Black.copy(alpha = settings.subtitleBgOpacity / 255f))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "Velox 4K Subtitle Preview",
-                            color = Color(0xFF000000 or settings.subtitleColor.hexColor.toLong()),
-                            fontSize = settings.subtitleSize.previewSp.sp,
-                            fontWeight = if (settings.subtitleBold) FontWeight.Bold else FontWeight.Normal
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Style Presets", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(SubtitlePreset.entries) { preset ->
-                        val isMatch = settings.subtitleSize == preset.size &&
-                            settings.subtitleColor == preset.color &&
-                            settings.subtitleBgOpacity == preset.bgOpacity &&
-                            settings.subtitleOutline == preset.outline &&
-                            settings.subtitleBold == preset.bold
-                        SettingsChip(
-                            label = preset.label,
-                            selected = isMatch,
-                            onClick = { onApplySubtitlePreset(preset) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                HorizontalDivider(color = ObsidianBorderSubtle)
-                Spacer(Modifier.height(14.dp))
-
-                Text("Font Size", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(SubtitleSize.entries) { size ->
-                        SettingsChip(
-                            label = size.label,
-                            selected = settings.subtitleSize == size,
-                            onClick = { onSubSizeChange(size) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Text Color", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(SubtitleColor.entries) { color ->
-                        ColorSwatchChip(
-                            label = color.label,
-                            swatch = Color(0xFF000000 or color.hexColor.toLong()),
-                            selected = settings.subtitleColor == color,
-                            onClick = { onSubColorChange(color) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Outline Edge", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SubtitleOutline.entries.forEach { outline ->
-                        SettingsChip(
-                            label = outline.label,
-                            selected = settings.subtitleOutline == outline,
-                            onClick = { onSubOutlineChange(outline) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Vertical Position", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SubtitlePosition.entries.forEach { pos ->
-                        SettingsChip(
-                            label = pos.label,
-                            selected = settings.subtitlePosition == pos,
-                            onClick = { onSubPositionChange(pos) }
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text("Background Opacity", color = TextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                    Text("${(settings.subtitleBgOpacity * 100) / 255}%", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Slider(
-                    value = settings.subtitleBgOpacity.toFloat(),
-                    onValueChange = { onSubBgOpacityChange(it.roundToInt()) },
-                    valueRange = 0f..255f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = VermilionPrimary,
-                        activeTrackColor = VermilionPrimary,
-                        inactiveTrackColor = ObsidianCardElevated
-                    )
-                )
-
-                HorizontalDivider(color = ObsidianBorderSubtle)
-                Spacer(Modifier.height(6.dp))
-
-                SettingsSwitchRow("Bold Text", settings.subtitleBold, onSubBoldChange)
-                SettingsSwitchRow("Drop Shadow", settings.subtitleShadow, onSubShadowChange)
-            }
-
-            Spacer(Modifier.height(22.dp))
 
             // ==================== PLAYBACK & DECODER SECTION ====================
             SettingsSectionLabel("PLAYBACK & DECODER")

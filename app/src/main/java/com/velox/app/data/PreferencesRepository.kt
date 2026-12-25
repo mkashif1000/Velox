@@ -117,8 +117,8 @@ data class VeloxSettings(
     val decoderMode: DecoderMode = DecoderMode.AUTO,
     val subtitleSize: SubtitleSize = SubtitleSize.MEDIUM,
     val subtitleColor: SubtitleColor = SubtitleColor.WHITE,
-    val subtitleBgOpacity: Int = 128, // 0..255
-    val subtitleBold: Boolean = true,
+    val subtitleBgOpacity: Int = 0, // Netflix style default (0..255)
+    val subtitleBold: Boolean = false,
     val subtitleOutline: SubtitleOutline = SubtitleOutline.MEDIUM,
     val subtitleShadow: Boolean = true,
     val subtitlePosition: SubtitlePosition = SubtitlePosition.DEFAULT,
@@ -173,8 +173,8 @@ class PreferencesRepository(private val context: Context) {
             subtitleColor = prefs[Keys.SUBTITLE_COLOR]?.let {
                 runCatching { SubtitleColor.valueOf(it) }.getOrNull()
             } ?: SubtitleColor.WHITE,
-            subtitleBgOpacity = prefs[Keys.SUBTITLE_BG_OPACITY] ?: 128,
-            subtitleBold = prefs[Keys.SUBTITLE_BOLD] ?: true,
+            subtitleBgOpacity = prefs[Keys.SUBTITLE_BG_OPACITY] ?: 0,
+            subtitleBold = prefs[Keys.SUBTITLE_BOLD] ?: false,
             subtitleOutline = prefs[Keys.SUBTITLE_OUTLINE]?.let {
                 runCatching { SubtitleOutline.valueOf(it) }.getOrNull()
             } ?: SubtitleOutline.MEDIUM,

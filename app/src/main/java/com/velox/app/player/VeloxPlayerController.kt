@@ -64,6 +64,11 @@ class VeloxPlayerController(private val context: Context) {
     private var currentSettings: VeloxSettings = VeloxSettings()
     private var normalRateBeforeHold: Float = 1.0f
     private var pendingSeekMs: Long = 0L
+    private var pendingAudioTrackId: Int = -2 // -2 = none pending, -1 = disabled, >=0 = track id
+    private var pendingSpuTrackId: Int = -2   // -2 = none pending, -1 = disabled, >=0 = track id
+    private var pendingAudioDelayUs: Long = 0L
+    private var pendingSpuDelayUs: Long = 0L
+    private val loadedExternalSubtitles = mutableListOf<Uri>()
     private var appliedInitialAudioPref: Boolean = false
     private var appliedInitialSubtitlePref: Boolean = false
 
@@ -81,6 +86,11 @@ class VeloxPlayerController(private val context: Context) {
         currentSourceUri = sourceUri
         currentSettings = settings
         pendingSeekMs = startPositionMs
+        pendingAudioTrackId = -2
+        pendingSpuTrackId = -2
+        pendingAudioDelayUs = 0L
+        pendingSpuDelayUs = 0L
+        loadedExternalSubtitles.clear()
         appliedInitialAudioPref = false
         appliedInitialSubtitlePref = false
 
@@ -106,12 +116,24 @@ class VeloxPlayerController(private val context: Context) {
         val currentRate = _state.value.playbackRate
         val currentAspect = _state.value.aspectMode
 
+        // Preserve active audio/subtitle tracks & delays across LibVLC reload so changing
+        // subtitle style NEVER disables subtitles or resets the user's track selection!
+        val prevAudio = mediaPlayer?.audioTrack
+        if (prevAudio != null && prevAudio >= -1) pendingAudioTrackId = prevAudio
+        val prevSpu = mediaPlayer?.spuTrack
+        if (prevSpu != null && prevSpu >= -1) pendingSpuTrackId = prevSpu
+        pendingAudioDelayUs = _state.value.audioDelayMs * 1000L
+        pendingSpuDelayUs = _state.value.subtitleDelayMs * 1000L
+
         currentSettings = settings
         pendingSeekMs = resumeMs
         releaseInternal()
         initializeVlc(settings)
         attachedLayout = layout
         openMedia(uri, settings.decoderMode)
+        loadedExternalSubtitles.forEach { extUri ->
+            mediaPlayer?.addSlave(IMedia.Slave.Type.Subtitle, extUri, false)
+        }
         setPlaybackRate(currentRate)
         setAspectMode(currentAspect)
     }
@@ -325,6 +347,9 @@ class VeloxPlayerController(private val context: Context) {
     }
 
     fun addExternalSubtitle(uri: Uri) {
+        if (uri !in loadedExternalSubtitles) {
+            loadedExternalSubtitles.add(uri)
+        }
         mediaPlayer?.addSlave(IMedia.Slave.Type.Subtitle, uri, true)
         refreshTracks()
     }
@@ -377,6 +402,32 @@ class VeloxPlayerController(private val context: Context) {
         val spuList = mp.spuTracks?.map { desc ->
             TrackOption(id = desc.id, name = desc.name ?: "Subtitle ${desc.id}", selected = desc.id == currentSpu)
         } ?: emptyList()
+
+        // Restore exact tracks & sync delays after reloadWithSettings (e.g., changing subtitle style)
+        if (pendingAudioTrackId != -2 && audioList.any { it.id == pendingAudioTrackId }) {
+            val targetAudio = pendingAudioTrackId
+            pendingAudioTrackId = -2
+            if (targetAudio != currentAudio) {
+                mp.audioTrack = targetAudio
+                return
+            }
+        }
+        if (pendingSpuTrackId != -2 && spuList.any { it.id == pendingSpuTrackId }) {
+            val targetSpu = pendingSpuTrackId
+            pendingSpuTrackId = -2
+            if (pendingSpuDelayUs != 0L) {
+                mp.spuDelay = pendingSpuDelayUs
+                pendingSpuDelayUs = 0L
+            }
+            if (pendingAudioDelayUs != 0L) {
+                mp.audioDelay = pendingAudioDelayUs
+                pendingAudioDelayUs = 0L
+            }
+            if (targetSpu != currentSpu) {
+                mp.spuTrack = targetSpu
+                return
+            }
+        }
 
         // Auto-apply remembered audio language/track preference once tracks become available
         if (!appliedInitialAudioPref && audioList.size > 1 && currentSettings.preferredAudioKeyword.isNotBlank()) {
