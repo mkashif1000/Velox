@@ -302,6 +302,46 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 Toast.makeText(this@MainActivity, "Removed from Continue Watching", Toast.LENGTH_SHORT).show()
+                            },
+                            onMarkItemWatched = { item, watched ->
+                                scope.launch {
+                                    val dur = item.durationMs.takeIf { it > 0L } ?: 1000L
+                                    app.database.downloadDao().updatePlaybackPosition(
+                                        id = item.id,
+                                        positionMs = if (watched) dur else 0L,
+                                        durationMs = dur
+                                    )
+                                }
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    if (watched) "Marked as watched" else "Marked as unwatched",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            onMarkSeasonWatched = { item ->
+                                val showTitle = item.displayTitle.ifBlank {
+                                    MediaFilenameParser.parse(item.fileName).cleanTitle
+                                }
+                                val targetSeason = item.seasonNumber ?: MediaFilenameParser.parse(item.fileName).season
+                                scope.launch {
+                                    val matching = downloads.filter { dl ->
+                                        val p = MediaFilenameParser.parse(dl.fileName)
+                                        val t = dl.displayTitle.ifBlank { p.cleanTitle }
+                                        val s = dl.seasonNumber ?: p.season
+                                        t.equals(showTitle, ignoreCase = true) &&
+                                            (targetSeason == null || s == targetSeason)
+                                    }
+                                    matching.forEach { ep ->
+                                        val dur = ep.durationMs.takeIf { it > 0L } ?: 1000L
+                                        app.database.downloadDao().updatePlaybackPosition(
+                                            id = ep.id,
+                                            positionMs = dur,
+                                            durationMs = dur
+                                        )
+                                    }
+                                }
+                                val label = if (targetSeason != null) "Season $targetSeason marked as watched" else "Season marked as watched"
+                                Toast.makeText(this@MainActivity, label, Toast.LENGTH_SHORT).show()
                             }
                         )
                     }

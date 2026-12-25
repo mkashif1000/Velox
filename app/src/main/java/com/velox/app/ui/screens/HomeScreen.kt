@@ -1,8 +1,10 @@
 package com.velox.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,11 +26,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +51,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,9 +64,11 @@ import com.velox.app.download.ActiveTransferSummary
 import com.velox.app.ui.components.DownloadCard
 import com.velox.app.ui.components.PosterArt
 import com.velox.app.ui.theme.ElectricTeal
+import com.velox.app.ui.theme.ErrorCrimson
 import com.velox.app.ui.theme.ObsidianBorderSubtle
 import com.velox.app.ui.theme.ObsidianCard
 import com.velox.app.ui.theme.ObsidianCardElevated
+import com.velox.app.ui.theme.ObsidianSurface
 import com.velox.app.ui.theme.ObsidianVoid
 import com.velox.app.ui.theme.TextMuted
 import com.velox.app.ui.theme.TextPrimary
@@ -108,7 +120,9 @@ fun HomeScreen(
     onWatchDownload: (DownloadEntity) -> Unit,
     onTogglePauseResume: (DownloadEntity) -> Unit,
     onDeleteDownload: (DownloadEntity) -> Unit,
-    onRemoveFromContinueWatching: (DownloadEntity) -> Unit = {}
+    onRemoveFromContinueWatching: (DownloadEntity) -> Unit = {},
+    onMarkItemWatched: (DownloadEntity, Boolean) -> Unit = { _, _ -> },
+    onMarkSeasonWatched: (DownloadEntity) -> Unit = {}
 ) {
     var filter by remember { mutableStateOf(LibraryFilter.ALL) }
 
@@ -314,7 +328,10 @@ fun HomeScreen(
                                     item = item,
                                     onWatchClick = { onWatchDownload(item) },
                                     onOpenDetail = { onOpenDetail(item) },
-                                    onDismissClick = { onRemoveFromContinueWatching(item) }
+                                    onDismissClick = { onRemoveFromContinueWatching(item) },
+                                    onMarkWatched = { onMarkItemWatched(item, true) },
+                                    onMarkUnwatched = { onMarkItemWatched(item, false) },
+                                    onMarkSeasonWatched = { onMarkSeasonWatched(item) }
                                 )
                             }
                         }
@@ -479,15 +496,23 @@ private fun SectionHeader(title: String, count: Int) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ContinueWatchingCard(
     item: DownloadEntity,
     onWatchClick: () -> Unit,
     onOpenDetail: () -> Unit,
-    onDismissClick: () -> Unit
+    onDismissClick: () -> Unit,
+    onMarkWatched: () -> Unit = {},
+    onMarkUnwatched: () -> Unit = {},
+    onMarkSeasonWatched: () -> Unit = {}
 ) {
+    val haptic = LocalHapticFeedback.current
+    var showContextMenu by remember { mutableStateOf(false) }
     val parsed = remember(item.fileName) { MediaFilenameParser.parse(item.fileName) }
     val title = item.displayTitle.ifBlank { parsed.cleanTitle.ifBlank { item.fileName } }
+    val isSeries = item.isTvShow()
+    val seasonNum = item.seasonNumber ?: parsed.season
     val seasonEpTag = when {
         item.seasonNumber != null && item.episodeNumber != null ->
             "S${item.seasonNumber.toString().padStart(2, '0')}E${item.episodeNumber.toString().padStart(2, '0')}"
@@ -499,20 +524,33 @@ private fun ContinueWatchingCard(
     } else 0.05f
 
     // True 2:3 Portrait Cinema Poster Card so movie & show posters display uncropped!
-    Column(
-        modifier = Modifier
-            .width(136.dp)
-            .clickable(onClick = onOpenDetail)
-    ) {
-        Box(
+    Box {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
-                .clickable(onClick = onWatchClick),
-            contentAlignment = Alignment.Center
+                .width(136.dp)
+                .combinedClickable(
+                    onClick = onOpenDetail,
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showContextMenu = true
+                    }
+                )
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                    .combinedClickable(
+                        onClick = onWatchClick,
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            showContextMenu = true
+                        }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
             PosterArt(
                 posterUri = item.posterUri,
                 title = title,
@@ -611,6 +649,100 @@ private fun ContinueWatchingCard(
             fontSize = 11.sp,
             maxLines = 1
         )
+        }
+
+        DropdownMenu(
+            expanded = showContextMenu,
+            onDismissRequest = { showContextMenu = false },
+            containerColor = ObsidianSurface
+        ) {
+            DropdownMenuItem(
+                text = { Text("Go to Details", color = TextPrimary, fontSize = 14.sp) },
+                leadingIcon = {
+                    Icon(Icons.Rounded.Info, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                },
+                onClick = {
+                    showContextMenu = false
+                    onOpenDetail()
+                }
+            )
+            if (isSeries) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = if (seasonEpTag != null) "Mark $seasonEpTag as Watched" else "Mark Episode as Watched",
+                            color = TextPrimary,
+                            fontSize = 14.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        onMarkWatched()
+                    }
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = if (seasonNum != null) "Mark Season $seasonNum as Watched" else "Mark Season as Watched",
+                            color = TextPrimary,
+                            fontSize = 14.sp
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.DoneAll, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        onMarkSeasonWatched()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Mark Episode as Unwatched", color = TextPrimary, fontSize = 14.sp) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Replay, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(19.dp))
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        onMarkUnwatched()
+                    }
+                )
+            } else {
+                DropdownMenuItem(
+                    text = { Text("Mark as Watched", color = TextPrimary, fontSize = 14.sp) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = ElectricTeal, modifier = Modifier.size(19.dp))
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        onMarkWatched()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Mark as Unwatched", color = TextPrimary, fontSize = 14.sp) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Replay, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(19.dp))
+                    },
+                    onClick = {
+                        showContextMenu = false
+                        onMarkUnwatched()
+                    }
+                )
+            }
+            HorizontalDivider(color = ObsidianBorderSubtle)
+            DropdownMenuItem(
+                text = { Text("Remove from Continue Watching", color = ErrorCrimson, fontSize = 14.sp) },
+                leadingIcon = {
+                    Icon(Icons.Rounded.Close, contentDescription = null, tint = ErrorCrimson, modifier = Modifier.size(19.dp))
+                },
+                onClick = {
+                    showContextMenu = false
+                    onDismissClick()
+                }
+            )
+        }
     }
 }
 
