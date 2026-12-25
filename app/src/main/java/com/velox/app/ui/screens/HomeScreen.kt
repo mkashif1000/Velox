@@ -153,11 +153,6 @@ fun HomeScreen(
         }
     }
 
-    val featuredItem = remember(continueWatching, downloads) {
-        continueWatching.firstOrNull() ?: downloads.firstOrNull { !it.posterUri.isNullOrBlank() } ?: downloads.firstOrNull()
-    }
-    val showHeroHeader = filter == LibraryFilter.ALL && featuredItem != null
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -229,18 +224,6 @@ fun HomeScreen(
                                 }
                             }
                         }
-                    }
-                }
-
-                // 0b. Netflix-Style Framed Cinema Poster Billboard (uncropped artwork, zero text collision!)
-                if (showHeroHeader) {
-                    val hero = featuredItem!!
-                    item(key = "featured_hero") {
-                        FeaturedCinemaHero(
-                            item = hero,
-                            onWatchClick = { onWatchDownload(hero) },
-                            onOpenDetail = { onOpenDetail(hero) }
-                        )
                     }
                 }
 
