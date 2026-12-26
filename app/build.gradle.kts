@@ -13,18 +13,42 @@ android {
         applicationId = "com.velox.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "3.0.2"
+        versionCode = 8
+        versionName = "3.0.3"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
 
         vectorDrawables {
             useSupportLibrary = true
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val releaseKeystore = rootProject.file("velox-release.jks")
+            if (releaseKeystore.exists()) {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("VELOX_STORE_PASSWORD") ?: "veloxRelease2026"
+                keyAlias = System.getenv("VELOX_KEY_ALIAS") ?: "velox"
+                keyPassword = System.getenv("VELOX_KEY_PASSWORD") ?: "veloxRelease2026"
+            }
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            val releaseKeystore = rootProject.file("velox-release.jks")
+            signingConfig = if (releaseKeystore.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
