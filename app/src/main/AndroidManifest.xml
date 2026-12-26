@@ -36,18 +36,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Firefox & Browser External Downloader (MIME-based HTTP/HTTPS) -->
+            <!-- Firefox & Browser External Downloader (exact 1DM/ADM pattern: matches ALL downloadable MIME types over HTTP/HTTPS without registering as a web browser!) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
-                <data android:mimeType="video/*" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="application/x-matroska" />
-                <data android:mimeType="application/mp4" />
-                <data android:mimeType="application/force-download" />
+                <data android:mimeType="*/*" />
             </intent-filter>
 
             <!-- Firefox & Browser External Downloader (Extension-based HTTP/HTTPS) -->
